@@ -99,6 +99,7 @@ def copy_config(kconfig, build_dir, source_dir):
 
 def find_c_asm_sources(source_dir, kconfig, *makeflags):
     source_dir_abs = os.path.abspath(source_dir)
+    source_dir_real = os.path.realpath(source_dir)
 
     sources = set()
 
@@ -169,11 +170,16 @@ def find_c_asm_sources(source_dir, kconfig, *makeflags):
                 # Exclude files outside source tree (either generated or
                 # system headers)
                 if os.path.commonpath([source_dir_abs, name]) \
-                   != source_dir_abs:
+                   != source_dir_abs and \
+                   os.path.commonpath([source_dir_real, name]) \
+                   != source_dir_real:
                     continue
 
                 # Get source-relative filename
-                name = os.path.relpath(name, source_dir_abs)
+                if os.path.commonpath([source_dir_abs, name]) == source_dir_abs:
+                    name = os.path.relpath(name, source_dir_abs)
+                else:
+                    name = os.path.relpath(name, source_dir_real)
 
                 # Convert to POSIX filename format
                 name = name.replace(os.sep, '/')
