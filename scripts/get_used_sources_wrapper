@@ -21,6 +21,9 @@ for arg in "$@"; do
 	-Wp,-MD,*)
 	    deps="${arg#-Wp,-MD,}"
 	    ;;
+	-Wp,-MMD,*)
+	    deps="${arg#-Wp,-MMD,}"
+	    ;;
     esac
 done
 
