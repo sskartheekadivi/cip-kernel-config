@@ -1,6 +1,8 @@
 # Kernel source tree to use
 KSRC := ../kernel
 
+CIP_KERNELS := 4.4.y-cip 4.4.y-cip-rt 4.19.y-cip 4.19.y-cip-rt 5.10.y-cip 5.10.y-cip-rt
+
 # Full .config files provided, and the defconfig files generated from them
 CONFIG_SRC := 4.4.y-cip/arm/siemens_am57xx-pxm3.config 4.4.y-cip/arm/siemens_dcu2.config 4.4.y-cip/x86/siemens_iot2000.config \
 	4.4.y-cip-rt/x86/siemens_i386-rt.config \
@@ -34,7 +36,7 @@ clean_sources :
 CROSS_COMPILE = $(shell scripts/cross-compile-prefix $(ARCH) $<)
 
 # Convert full .config to defconfig
-%_defconfig : VERSION = $(word 1,$(subst /, ,$@))
+%_defconfig : VERSION = $(if $(findstring $(word 1,$(subst /, ,$@)),$(CIP_KERNELS)),$(word 1,$(subst /, ,$@)),$(subst -cip,,$(word 1,$(subst /, ,$@))))
 %_defconfig : ARCH = $(word 2,$(subst /, ,$@))
 $(DEFCONFIG_GEN) : %_defconfig : %.config
 	cd $(KSRC) && git checkout linux-$(VERSION)
@@ -43,17 +45,17 @@ $(DEFCONFIG_GEN) : %_defconfig : %.config
 	mv $(KSRC)/defconfig $@
 
 # Convert defconfig to full .config
-%.config : VERSION = $(word 1,$(subst /, ,$@))
+%.config : VERSION = $(if $(findstring $(word 1,$(subst /, ,$@)),$(CIP_KERNELS)),$(word 1,$(subst /, ,$@)),$(subst -cip,,$(word 1,$(subst /, ,$@))))
 %.config : ARCH = $(word 2,$(subst /, ,$@))
 $(CONFIG_GEN) : %.config : %_defconfig
-	cd $(KSRC) && git checkout linux-$(VERSION)
+	cd $(KSRC) && git clean -df && git checkout -f && git checkout linux-$(VERSION)
 	cp $< $(KSRC)/arch/$(ARCH)/configs/temp_defconfig
 	cd $(KSRC) && $(MAKE) ARCH=$(ARCH) CROSS_COMPILE=$(CROSS_COMPILE) temp_defconfig
 	cd $(KSRC) && rm -f $(KSRC)/arch/$(ARCH)/configs/temp_defconfig
 	mv $(KSRC)/.config $@
 
 # Get used sources for .config
-%.sources : VERSION = $(word 1,$(subst /, ,$@))
+%.sources : VERSION = $(if $(findstring $(word 1,$(subst /, ,$@)),$(CIP_KERNELS)),$(word 1,$(subst /, ,$@)),$(subst -cip,,$(word 1,$(subst /, ,$@))))
 %.sources : ARCH = $(word 2,$(subst /, ,$@))
 $(SOURCES_GEN) : %.sources : %.config
 	cd $(KSRC) && git checkout linux-$(VERSION)
@@ -62,7 +64,7 @@ $(SOURCES_GEN) : %.sources : %.config
 		|| { rm -f $@ ; exit 1; }
 
 %/all-enabled : export LC_ALL := C
-%/all-enabled : VERSION = $*
+%/all-enabled : VERSION = $(if $(findstring $*,$(CIP_KERNELS)),$*,$(subst -cip,,$*))
 # Can't use $* to select dependencies, as automatic variables are not
 # defined until the recipe runs
 $(foreach version,$(VERSIONS),\
