@@ -2037,6 +2037,7 @@ arch/arm/include/asm/io.h
 arch/arm/include/asm/irq.h
 arch/arm/include/asm/irq_work.h
 arch/arm/include/asm/irqflags.h
+arch/arm/include/asm/kexec-internal.h
 arch/arm/include/asm/kgdb.h
 arch/arm/include/asm/kmap_types.h
 arch/arm/include/asm/kprobes.h
@@ -2083,6 +2084,7 @@ arch/arm/include/asm/smp.h
 arch/arm/include/asm/smp_plat.h
 arch/arm/include/asm/smp_scu.h
 arch/arm/include/asm/smp_twd.h
+arch/arm/include/asm/spectre.h
 arch/arm/include/asm/spinlock.h
 arch/arm/include/asm/spinlock_types.h
 arch/arm/include/asm/stackprotector.h
@@ -2102,6 +2104,7 @@ arch/arm/include/asm/tlbflush.h
 arch/arm/include/asm/tls.h
 arch/arm/include/asm/topology.h
 arch/arm/include/asm/traps.h
+arch/arm/include/asm/uaccess-asm.h
 arch/arm/include/asm/uaccess.h
 arch/arm/include/asm/ucontext.h
 arch/arm/include/asm/unaligned.h
@@ -2125,6 +2128,7 @@ arch/arm/include/uapi/asm/byteorder.h
 arch/arm/include/uapi/asm/fcntl.h
 arch/arm/include/uapi/asm/hwcap.h
 arch/arm/include/uapi/asm/ioctls.h
+arch/arm/include/uapi/asm/kvm_para.h
 arch/arm/include/uapi/asm/mman.h
 arch/arm/include/uapi/asm/perf_regs.h
 arch/arm/include/uapi/asm/posix_types.h
@@ -2167,7 +2171,6 @@ arch/arm/kernel/process.c
 arch/arm/kernel/ptrace.c
 arch/arm/kernel/reboot.c
 arch/arm/kernel/reboot.h
-arch/arm/kernel/return_address.c
 arch/arm/kernel/setup.c
 arch/arm/kernel/signal.c
 arch/arm/kernel/signal.h
@@ -2178,6 +2181,7 @@ arch/arm/kernel/smp.c
 arch/arm/kernel/smp_scu.c
 arch/arm/kernel/smp_tlb.c
 arch/arm/kernel/smp_twd.c
+arch/arm/kernel/spectre.c
 arch/arm/kernel/stacktrace.c
 arch/arm/kernel/suspend.c
 arch/arm/kernel/swp_emulate.c
@@ -6054,6 +6058,7 @@ include/asm-generic/irq_regs.h
 include/asm-generic/irqflags.h
 include/asm-generic/kdebug.h
 include/asm-generic/kprobes.h
+include/asm-generic/kvm_para.h
 include/asm-generic/local.h
 include/asm-generic/local64.h
 include/asm-generic/memory_model.h
@@ -6080,6 +6085,7 @@ include/crypto/aead.h
 include/crypto/aes.h
 include/crypto/akcipher.h
 include/crypto/algapi.h
+include/crypto/blake2s.h
 include/crypto/chacha20.h
 include/crypto/crypto_wq.h
 include/crypto/drbg.h
@@ -6088,6 +6094,7 @@ include/crypto/hmac.h
 include/crypto/internal/acompress.h
 include/crypto/internal/aead.h
 include/crypto/internal/akcipher.h
+include/crypto/internal/blake2s.h
 include/crypto/internal/geniv.h
 include/crypto/internal/hash.h
 include/crypto/internal/kpp.h
@@ -6410,7 +6417,6 @@ include/linux/kbd_kern.h
 include/linux/kbuild.h
 include/linux/kconfig.h
 include/linux/kcov.h
-include/linux/kd.h
 include/linux/kdb.h
 include/linux/kdebug.h
 include/linux/kdev_t.h
@@ -6437,6 +6443,7 @@ include/linux/kref.h
 include/linux/ksm.h
 include/linux/kthread.h
 include/linux/ktime.h
+include/linux/kvm_para.h
 include/linux/l2tp.h
 include/linux/latencytop.h
 include/linux/lcm.h
@@ -6641,6 +6648,7 @@ include/linux/ppp_channel.h
 include/linux/ppp_defs.h
 include/linux/pps_kernel.h
 include/linux/pr.h
+include/linux/prandom.h
 include/linux/preempt.h
 include/linux/prefetch.h
 include/linux/printk.h
@@ -7128,7 +7136,6 @@ include/trace/events/percpu.h
 include/trace/events/power.h
 include/trace/events/printk.h
 include/trace/events/qdisc.h
-include/trace/events/random.h
 include/trace/events/rcu.h
 include/trace/events/regulator.h
 include/trace/events/rpm.h
@@ -7164,6 +7171,7 @@ include/uapi/asm-generic/int-ll64.h
 include/uapi/asm-generic/ioctl.h
 include/uapi/asm-generic/ioctls.h
 include/uapi/asm-generic/ipcbuf.h
+include/uapi/asm-generic/kvm_para.h
 include/uapi/asm-generic/mman-common.h
 include/uapi/asm-generic/mman.h
 include/uapi/asm-generic/msgbuf.h
@@ -7289,6 +7297,7 @@ include/uapi/linux/kernel.h
 include/uapi/linux/kexec.h
 include/uapi/linux/keyboard.h
 include/uapi/linux/keyctl.h
+include/uapi/linux/kvm_para.h
 include/uapi/linux/l2tp.h
 include/uapi/linux/libc-compat.h
 include/uapi/linux/limits.h
@@ -7488,7 +7497,6 @@ kernel/dma/Kconfig
 kernel/dma/Makefile
 kernel/dma/coherent.c
 kernel/dma/mapping.c
-kernel/elfcore.c
 kernel/events/Makefile
 kernel/events/callchain.c
 kernel/events/core.c
@@ -7721,6 +7729,9 @@ lib/cpumask.c
 lib/crc16.c
 lib/crc32.c
 lib/crc32defs.h
+lib/crypto/Makefile
+lib/crypto/blake2s-generic.c
+lib/crypto/blake2s.c
 lib/ctype.c
 lib/debug_locks.c
 lib/dec_and_lock.c
@@ -8267,6 +8278,8 @@ net/unix/Kconfig
 net/unix/Makefile
 net/unix/af_unix.c
 net/unix/garbage.c
+net/unix/scm.c
+net/unix/scm.h
 net/unix/sysctl_net_unix.c
 net/vmw_vsock/Kconfig
 net/vmw_vsock/Makefile
