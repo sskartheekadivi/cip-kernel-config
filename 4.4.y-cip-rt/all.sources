@@ -1,5 +1,6 @@
 COPYING
 CREDITS
+KNOWN-BUGS
 Kbuild
 Kconfig
 MAINTAINERS
@@ -39,6 +40,7 @@ arch/arm/boot/dts/am335x-evm.dts
 arch/arm/boot/dts/am335x-evmsk.dts
 arch/arm/boot/dts/am335x-igep0033.dtsi
 arch/arm/boot/dts/am335x-lxm.dts
+arch/arm/boot/dts/am335x-moxa-uc-8100-me-t.dts
 arch/arm/boot/dts/am335x-nano.dts
 arch/arm/boot/dts/am335x-pepper.dts
 arch/arm/boot/dts/am335x-phycore-som.dtsi
@@ -515,6 +517,7 @@ arch/arm/boot/dts/include/dt-bindings
 arch/arm/boot/dts/include/dt-bindings/clock/r7s72100-clock.h
 arch/arm/boot/dts/include/dt-bindings/clock/r8a73a4-clock.h
 arch/arm/boot/dts/include/dt-bindings/clock/r8a7740-clock.h
+arch/arm/boot/dts/include/dt-bindings/clock/r8a7742-clock.h
 arch/arm/boot/dts/include/dt-bindings/clock/r8a7743-clock.h
 arch/arm/boot/dts/include/dt-bindings/clock/r8a7744-clock.h
 arch/arm/boot/dts/include/dt-bindings/clock/r8a7745-clock.h
@@ -862,6 +865,10 @@ arch/arm/boot/dts/r8a73a4-ape6evm.dts
 arch/arm/boot/dts/r8a73a4.dtsi
 arch/arm/boot/dts/r8a7740-armadillo800eva.dts
 arch/arm/boot/dts/r8a7740.dtsi
+arch/arm/boot/dts/r8a7742-iwg21d-q7-dbcm-ca.dts
+arch/arm/boot/dts/r8a7742-iwg21d-q7.dts
+arch/arm/boot/dts/r8a7742-iwg21m.dtsi
+arch/arm/boot/dts/r8a7742.dtsi
 arch/arm/boot/dts/r8a7743-iwg20d-q7-dbcm-ca.dts
 arch/arm/boot/dts/r8a7743-iwg20d-q7.dts
 arch/arm/boot/dts/r8a7743-iwg20m.dtsi
@@ -3279,6 +3286,7 @@ drivers/base/power/main.c
 drivers/base/power/opp/Makefile
 drivers/base/power/opp/core.c
 drivers/base/power/opp/cpu.c
+drivers/base/power/opp/debugfs.c
 drivers/base/power/opp/opp.h
 drivers/base/power/power.h
 drivers/base/power/qos.c
@@ -3302,6 +3310,7 @@ drivers/base/regmap/regmap-spi.c
 drivers/base/regmap/regmap-spmi.c
 drivers/base/regmap/regmap.c
 drivers/base/regmap/trace.h
+drivers/base/soc.c
 drivers/base/syscore.c
 drivers/base/topology.c
 drivers/base/transport_class.c
@@ -4280,6 +4289,7 @@ drivers/gpu/drm/omapdrm/Makefile
 drivers/gpu/drm/omapdrm/TODO
 drivers/gpu/drm/panel/Kconfig
 drivers/gpu/drm/panel/Makefile
+drivers/gpu/drm/panel/panel-simple.c
 drivers/gpu/drm/qxl/Kconfig
 drivers/gpu/drm/qxl/Makefile
 drivers/gpu/drm/qxl/qxl_cmd.c
@@ -4342,6 +4352,8 @@ drivers/gpu/drm/rcar-du/rcar_du_lvdsenc.h
 drivers/gpu/drm/rcar-du/rcar_du_plane.c
 drivers/gpu/drm/rcar-du/rcar_du_plane.h
 drivers/gpu/drm/rcar-du/rcar_du_regs.h
+drivers/gpu/drm/rcar-du/rcar_du_rgbcon.c
+drivers/gpu/drm/rcar-du/rcar_du_rgbcon.h
 drivers/gpu/drm/rcar-du/rcar_du_vgacon.c
 drivers/gpu/drm/rcar-du/rcar_du_vgacon.h
 drivers/gpu/drm/rcar-du/rcar_lvds_regs.h
@@ -5210,6 +5222,7 @@ drivers/input/tablet/Kconfig
 drivers/input/tablet/Makefile
 drivers/input/touchscreen/Kconfig
 drivers/input/touchscreen/Makefile
+drivers/input/touchscreen/edt-ft5x06.c
 drivers/input/touchscreen/of_touchscreen.c
 drivers/input/touchscreen/st1232.c
 drivers/iommu/Kconfig
@@ -5940,6 +5953,7 @@ drivers/mmc/core/bus.c
 drivers/mmc/core/bus.h
 drivers/mmc/core/core.c
 drivers/mmc/core/core.h
+drivers/mmc/core/debugfs.c
 drivers/mmc/core/host.c
 drivers/mmc/core/host.h
 drivers/mmc/core/mmc.c
@@ -8452,6 +8466,7 @@ drivers/soc/qcom/Kconfig
 drivers/soc/qcom/Makefile
 drivers/soc/renesas/Makefile
 drivers/soc/renesas/rcar-rst.c
+drivers/soc/renesas/renesas-soc.c
 drivers/soc/rockchip/Kconfig
 drivers/soc/rockchip/Makefile
 drivers/soc/sunxi/Kconfig
@@ -11721,6 +11736,7 @@ include/linux/once.h
 include/linux/oom.h
 include/linux/openvswitch.h
 include/linux/osq_lock.h
+include/linux/overflow.h
 include/linux/oxu210hp.h
 include/linux/padata.h
 include/linux/page-flags-layout.h
@@ -12122,6 +12138,7 @@ include/linux/swiotlb.h
 include/linux/swork.h
 include/linux/synclink.h
 include/linux/sys.h
+include/linux/sys_soc.h
 include/linux/syscalls.h
 include/linux/syscore_ops.h
 include/linux/sysctl.h
@@ -14868,6 +14885,7 @@ net/sunrpc/auth.c
 net/sunrpc/auth_generic.c
 net/sunrpc/auth_gss/Makefile
 net/sunrpc/auth_gss/auth_gss.c
+net/sunrpc/auth_gss/auth_gss_internal.h
 net/sunrpc/auth_gss/gss_generic_token.c
 net/sunrpc/auth_gss/gss_mech_switch.c
 net/sunrpc/auth_gss/gss_rpc_upcall.c
@@ -14909,6 +14927,8 @@ net/unix/Makefile
 net/unix/af_unix.c
 net/unix/diag.c
 net/unix/garbage.c
+net/unix/scm.c
+net/unix/scm.h
 net/unix/sysctl_net_unix.c
 net/vmw_vsock/Kconfig
 net/vmw_vsock/Makefile
