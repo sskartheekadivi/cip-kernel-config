@@ -65,6 +65,14 @@ case "$srcarch" in
 		;;
 	esac
 	;;
+    riscv)
+	try riscv64-linux-gnu-
+	case "$buildmach" in
+	    riscv*)
+		try ''
+		;;
+	esac
+	;;
     x86)
 	if grep -q "^# CONFIG_64BIT is not set" "$kconfig"; then
 	    try i686-linux-gnu-
