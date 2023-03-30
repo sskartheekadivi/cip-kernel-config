@@ -1,5 +1,6 @@
 COPYING
 CREDITS
+KNOWN-BUGS
 Kbuild
 Kconfig
 MAINTAINERS
@@ -532,6 +533,7 @@ arch/arm/boot/dts/include/dt-bindings/clock/imx6sx-clock.h
 arch/arm/boot/dts/include/dt-bindings/clock/r7s72100-clock.h
 arch/arm/boot/dts/include/dt-bindings/clock/r8a73a4-clock.h
 arch/arm/boot/dts/include/dt-bindings/clock/r8a7740-clock.h
+arch/arm/boot/dts/include/dt-bindings/clock/r8a7742-clock.h
 arch/arm/boot/dts/include/dt-bindings/clock/r8a7743-clock.h
 arch/arm/boot/dts/include/dt-bindings/clock/r8a7744-clock.h
 arch/arm/boot/dts/include/dt-bindings/clock/r8a7745-clock.h
@@ -890,6 +892,10 @@ arch/arm/boot/dts/r8a73a4-ape6evm.dts
 arch/arm/boot/dts/r8a73a4.dtsi
 arch/arm/boot/dts/r8a7740-armadillo800eva.dts
 arch/arm/boot/dts/r8a7740.dtsi
+arch/arm/boot/dts/r8a7742-iwg21d-q7-dbcm-ca.dts
+arch/arm/boot/dts/r8a7742-iwg21d-q7.dts
+arch/arm/boot/dts/r8a7742-iwg21m.dtsi
+arch/arm/boot/dts/r8a7742.dtsi
 arch/arm/boot/dts/r8a7743-iwg20d-q7-dbcm-ca.dts
 arch/arm/boot/dts/r8a7743-iwg20d-q7.dts
 arch/arm/boot/dts/r8a7743-iwg20m.dtsi
@@ -1641,6 +1647,7 @@ arch/arm/kernel/perf_event_v7.c
 arch/arm/kernel/perf_event_xscale.c
 arch/arm/kernel/perf_regs.c
 arch/arm/kernel/process.c
+arch/arm/kernel/psci_smp.c
 arch/arm/kernel/ptrace.c
 arch/arm/kernel/reboot.c
 arch/arm/kernel/reboot.h
@@ -1803,6 +1810,7 @@ arch/arm/mach-imx/mxc.h
 arch/arm/mach-imx/platsmp.c
 arch/arm/mach-imx/pm-imx5.c
 arch/arm/mach-imx/pm-imx6.c
+arch/arm/mach-imx/resume-imx6.S
 arch/arm/mach-imx/src.c
 arch/arm/mach-imx/suspend-imx53.S
 arch/arm/mach-imx/suspend-imx6.S
@@ -3744,6 +3752,7 @@ drivers/base/power/main.c
 drivers/base/power/opp/Makefile
 drivers/base/power/opp/core.c
 drivers/base/power/opp/cpu.c
+drivers/base/power/opp/debugfs.c
 drivers/base/power/opp/opp.h
 drivers/base/power/power.h
 drivers/base/power/qos.c
@@ -6159,6 +6168,7 @@ drivers/input/touchscreen/edt-ft5x06.c
 drivers/input/touchscreen/of_touchscreen.c
 drivers/input/touchscreen/pixcir_i2c_ts.c
 drivers/input/touchscreen/st1232.c
+drivers/input/touchscreen/stmpe-ts.c
 drivers/input/touchscreen/ti_am335x_tsc.c
 drivers/input/touchscreen/tsc2005.c
 drivers/input/touchscreen/tsc2007.c
@@ -6806,6 +6816,9 @@ drivers/mfd/rc5t583.c
 drivers/mfd/si476x-cmd.c
 drivers/mfd/si476x-i2c.c
 drivers/mfd/si476x-prop.c
+drivers/mfd/stmpe-i2c.c
+drivers/mfd/stmpe.c
+drivers/mfd/stmpe.h
 drivers/mfd/syscon.c
 drivers/mfd/ti_am335x_tscadc.c
 drivers/mfd/tps65090.c
@@ -10099,6 +10112,7 @@ drivers/soc/qcom/Kconfig
 drivers/soc/qcom/Makefile
 drivers/soc/renesas/Makefile
 drivers/soc/renesas/rcar-rst.c
+drivers/soc/renesas/renesas-soc.c
 drivers/soc/rockchip/Kconfig
 drivers/soc/rockchip/Makefile
 drivers/soc/sunxi/Kconfig
@@ -12583,7 +12597,9 @@ fs/squashfs/squashfs_fs_i.h
 fs/squashfs/squashfs_fs_sb.h
 fs/squashfs/super.c
 fs/squashfs/symlink.c
+fs/squashfs/xattr.c
 fs/squashfs/xattr.h
+fs/squashfs/xattr_id.c
 fs/squashfs/xz_wrapper.c
 fs/squashfs/zlib_wrapper.c
 fs/stack.c
@@ -13452,6 +13468,7 @@ include/linux/if_ether.h
 include/linux/if_fddi.h
 include/linux/if_frad.h
 include/linux/if_link.h
+include/linux/if_ltalk.h
 include/linux/if_macvlan.h
 include/linux/if_phonet.h
 include/linux/if_pppol2tp.h
@@ -13559,6 +13576,7 @@ include/linux/jump_label.h
 include/linux/jump_label_ratelimit.h
 include/linux/kaiser.h
 include/linux/kallsyms.h
+include/linux/kasan-checks.h
 include/linux/kasan.h
 include/linux/kbd_diacr.h
 include/linux/kbd_kern.h
@@ -13680,6 +13698,7 @@ include/linux/mfd/rc5t583.h
 include/linux/mfd/si476x-core.h
 include/linux/mfd/si476x-platform.h
 include/linux/mfd/si476x-reports.h
+include/linux/mfd/stmpe.h
 include/linux/mfd/syscon.h
 include/linux/mfd/syscon/imx6q-iomuxc-gpr.h
 include/linux/mfd/ti_am335x_tscadc.h
@@ -13867,6 +13886,7 @@ include/linux/oom.h
 include/linux/openvswitch.h
 include/linux/oprofile.h
 include/linux/osq_lock.h
+include/linux/overflow.h
 include/linux/page-flags-layout.h
 include/linux/page-flags.h
 include/linux/page-isolation.h
@@ -14037,6 +14057,7 @@ include/linux/ppp_channel.h
 include/linux/ppp_defs.h
 include/linux/pps_kernel.h
 include/linux/pr.h
+include/linux/prandom.h
 include/linux/preempt.h
 include/linux/prefetch.h
 include/linux/printk.h
@@ -14643,6 +14664,7 @@ include/net/rawv6.h
 include/net/red.h
 include/net/regulatory.h
 include/net/request_sock.h
+include/net/rose.h
 include/net/route.h
 include/net/rtnetlink.h
 include/net/sch_generic.h
@@ -15022,10 +15044,13 @@ include/uapi/linux/if_bonding.h
 include/uapi/linux/if_bridge.h
 include/uapi/linux/if_eql.h
 include/uapi/linux/if_ether.h
+include/uapi/linux/if_fc.h
 include/uapi/linux/if_fddi.h
 include/uapi/linux/if_frad.h
+include/uapi/linux/if_hippi.h
 include/uapi/linux/if_infiniband.h
 include/uapi/linux/if_link.h
+include/uapi/linux/if_ltalk.h
 include/uapi/linux/if_packet.h
 include/uapi/linux/if_phonet.h
 include/uapi/linux/if_pppol2tp.h
@@ -15308,6 +15333,7 @@ include/uapi/linux/reiserfs_xattr.h
 include/uapi/linux/resource.h
 include/uapi/linux/rfkill.h
 include/uapi/linux/romfs_fs.h
+include/uapi/linux/rose.h
 include/uapi/linux/route.h
 include/uapi/linux/rtc.h
 include/uapi/linux/rtnetlink.h
@@ -15563,7 +15589,6 @@ kernel/extable.c
 kernel/fork.c
 kernel/freezer.c
 kernel/futex.c
-kernel/futex_compat.c
 kernel/gcov/Kconfig
 kernel/gcov/Makefile
 kernel/groups.c
@@ -16002,6 +16027,7 @@ lib/zlib_inflate/inftrees.h
 lib/zlib_inflate/infutil.c
 lib/zlib_inflate/infutil.h
 localversion-cip
+localversion-st
 mm/Kconfig
 mm/Kconfig.debug
 mm/Makefile
@@ -17247,6 +17273,7 @@ net/sunrpc/auth.c
 net/sunrpc/auth_generic.c
 net/sunrpc/auth_gss/Makefile
 net/sunrpc/auth_gss/auth_gss.c
+net/sunrpc/auth_gss/auth_gss_internal.h
 net/sunrpc/auth_gss/gss_generic_token.c
 net/sunrpc/auth_gss/gss_krb5_crypto.c
 net/sunrpc/auth_gss/gss_krb5_keys.c
@@ -17329,6 +17356,8 @@ net/unix/Kconfig
 net/unix/Makefile
 net/unix/af_unix.c
 net/unix/garbage.c
+net/unix/scm.c
+net/unix/scm.h
 net/unix/sysctl_net_unix.c
 net/vmw_vsock/Kconfig
 net/vmw_vsock/Makefile

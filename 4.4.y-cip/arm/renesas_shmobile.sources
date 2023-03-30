@@ -1,5 +1,6 @@
 COPYING
 CREDITS
+KNOWN-BUGS
 Kbuild
 Kconfig
 MAINTAINERS
@@ -516,6 +517,7 @@ arch/arm/boot/dts/include/dt-bindings
 arch/arm/boot/dts/include/dt-bindings/clock/r7s72100-clock.h
 arch/arm/boot/dts/include/dt-bindings/clock/r8a73a4-clock.h
 arch/arm/boot/dts/include/dt-bindings/clock/r8a7740-clock.h
+arch/arm/boot/dts/include/dt-bindings/clock/r8a7742-clock.h
 arch/arm/boot/dts/include/dt-bindings/clock/r8a7743-clock.h
 arch/arm/boot/dts/include/dt-bindings/clock/r8a7744-clock.h
 arch/arm/boot/dts/include/dt-bindings/clock/r8a7745-clock.h
@@ -863,6 +865,10 @@ arch/arm/boot/dts/r8a73a4-ape6evm.dts
 arch/arm/boot/dts/r8a73a4.dtsi
 arch/arm/boot/dts/r8a7740-armadillo800eva.dts
 arch/arm/boot/dts/r8a7740.dtsi
+arch/arm/boot/dts/r8a7742-iwg21d-q7-dbcm-ca.dts
+arch/arm/boot/dts/r8a7742-iwg21d-q7.dts
+arch/arm/boot/dts/r8a7742-iwg21m.dtsi
+arch/arm/boot/dts/r8a7742.dtsi
 arch/arm/boot/dts/r8a7743-iwg20d-q7-dbcm-ca.dts
 arch/arm/boot/dts/r8a7743-iwg20d-q7.dts
 arch/arm/boot/dts/r8a7743-iwg20m.dtsi
@@ -2086,6 +2092,7 @@ drivers/base/power/main.c
 drivers/base/power/opp/Makefile
 drivers/base/power/opp/core.c
 drivers/base/power/opp/cpu.c
+drivers/base/power/opp/debugfs.c
 drivers/base/power/opp/opp.h
 drivers/base/power/power.h
 drivers/base/power/qos.c
@@ -2101,12 +2108,14 @@ drivers/base/regmap/regcache-flat.c
 drivers/base/regmap/regcache-lzo.c
 drivers/base/regmap/regcache-rbtree.c
 drivers/base/regmap/regcache.c
+drivers/base/regmap/regmap-debugfs.c
 drivers/base/regmap/regmap-i2c.c
 drivers/base/regmap/regmap-irq.c
 drivers/base/regmap/regmap-mmio.c
 drivers/base/regmap/regmap-spi.c
 drivers/base/regmap/regmap.c
 drivers/base/regmap/trace.h
+drivers/base/soc.c
 drivers/base/syscore.c
 drivers/base/topology.c
 drivers/base/transport_class.c
@@ -2610,6 +2619,7 @@ drivers/gpu/vga/vgaarb.c
 drivers/hid/Kconfig
 drivers/hid/Makefile
 drivers/hid/hid-core.c
+drivers/hid/hid-debug.c
 drivers/hid/hid-generic.c
 drivers/hid/hid-ids.h
 drivers/hid/hid-input.c
@@ -3190,6 +3200,7 @@ drivers/mmc/core/bus.c
 drivers/mmc/core/bus.h
 drivers/mmc/core/core.c
 drivers/mmc/core/core.h
+drivers/mmc/core/debugfs.c
 drivers/mmc/core/host.c
 drivers/mmc/core/host.h
 drivers/mmc/core/mmc.c
@@ -4060,6 +4071,7 @@ drivers/soc/qcom/Kconfig
 drivers/soc/qcom/Makefile
 drivers/soc/renesas/Makefile
 drivers/soc/renesas/rcar-rst.c
+drivers/soc/renesas/renesas-soc.c
 drivers/soc/rockchip/Kconfig
 drivers/soc/rockchip/Makefile
 drivers/soc/sunxi/Kconfig
@@ -4783,6 +4795,14 @@ fs/anon_inodes.c
 fs/attr.c
 fs/autofs4/Kconfig
 fs/autofs4/Makefile
+fs/autofs4/autofs_i.h
+fs/autofs4/dev-ioctl.c
+fs/autofs4/expire.c
+fs/autofs4/init.c
+fs/autofs4/inode.c
+fs/autofs4/root.c
+fs/autofs4/symlink.c
+fs/autofs4/waitq.c
 fs/bad_inode.c
 fs/befs/ChangeLog
 fs/befs/Kconfig
@@ -4820,6 +4840,8 @@ fs/cramfs/Makefile
 fs/cramfs/README
 fs/dcache.c
 fs/debugfs/Makefile
+fs/debugfs/file.c
+fs/debugfs/inode.c
 fs/devpts/Makefile
 fs/devpts/inode.c
 fs/direct-io.c
@@ -5345,6 +5367,8 @@ include/linux/atalk.h
 include/linux/atomic.h
 include/linux/attribute_container.h
 include/linux/audit.h
+include/linux/auto_dev-ioctl.h
+include/linux/auto_fs.h
 include/linux/auxvec.h
 include/linux/backing-dev-defs.h
 include/linux/backing-dev.h
@@ -5387,6 +5411,7 @@ include/linux/cdev.h
 include/linux/cdrom.h
 include/linux/cgroup-defs.h
 include/linux/cgroup.h
+include/linux/cgroup_subsys.h
 include/linux/circ_buf.h
 include/linux/cleancache.h
 include/linux/clk-provider.h
@@ -5629,12 +5654,12 @@ include/linux/jump_label.h
 include/linux/jump_label_ratelimit.h
 include/linux/kaiser.h
 include/linux/kallsyms.h
+include/linux/kasan-checks.h
 include/linux/kasan.h
 include/linux/kbd_diacr.h
 include/linux/kbd_kern.h
 include/linux/kbuild.h
 include/linux/kconfig.h
-include/linux/kd.h
 include/linux/kdb.h
 include/linux/kdebug.h
 include/linux/kdev_t.h
@@ -5812,6 +5837,7 @@ include/linux/oid_registry.h
 include/linux/once.h
 include/linux/oom.h
 include/linux/osq_lock.h
+include/linux/overflow.h
 include/linux/page-flags-layout.h
 include/linux/page-flags.h
 include/linux/page-isolation.h
@@ -5885,6 +5911,7 @@ include/linux/ppp_channel.h
 include/linux/ppp_defs.h
 include/linux/pps_kernel.h
 include/linux/pr.h
+include/linux/prandom.h
 include/linux/preempt.h
 include/linux/prefetch.h
 include/linux/printk.h
@@ -6052,6 +6079,7 @@ include/linux/swap_cgroup.h
 include/linux/swapfile.h
 include/linux/swapops.h
 include/linux/swiotlb.h
+include/linux/sys_soc.h
 include/linux/syscalls.h
 include/linux/syscore_ops.h
 include/linux/sysctl.h
@@ -6410,6 +6438,8 @@ include/uapi/linux/aio_abi.h
 include/uapi/linux/android/Kbuild
 include/uapi/linux/atalk.h
 include/uapi/linux/audit.h
+include/uapi/linux/auto_fs.h
+include/uapi/linux/auto_fs4.h
 include/uapi/linux/auxvec.h
 include/uapi/linux/ax25.h
 include/uapi/linux/binfmts.h
@@ -6722,6 +6752,7 @@ kernel/bounds.c
 kernel/bpf/Makefile
 kernel/bpf/core.c
 kernel/capability.c
+kernel/cgroup.c
 kernel/configs.c
 kernel/configs/tiny.config
 kernel/configs/xen.config
@@ -6731,7 +6762,6 @@ kernel/cred.c
 kernel/debug/Makefile
 kernel/debug/kdb/Makefile
 kernel/debug/kdb/kdb_cmds
-kernel/elfcore.c
 kernel/events/Makefile
 kernel/events/callchain.c
 kernel/events/core.c
@@ -6882,6 +6912,7 @@ kernel/time/timeconv.c
 kernel/time/timecounter.c
 kernel/time/timekeeping.c
 kernel/time/timekeeping.h
+kernel/time/timekeeping_debug.c
 kernel/time/timekeeping_internal.h
 kernel/time/timer.c
 kernel/time/timer_list.c
@@ -7048,6 +7079,7 @@ lib/zlib_inflate/inftrees.h
 lib/zlib_inflate/infutil.c
 lib/zlib_inflate/infutil.h
 localversion-cip
+localversion-st
 mm/Kconfig
 mm/Kconfig.debug
 mm/Makefile
@@ -7401,6 +7433,7 @@ net/sunrpc/auth.c
 net/sunrpc/auth_generic.c
 net/sunrpc/auth_gss/Makefile
 net/sunrpc/auth_gss/auth_gss.c
+net/sunrpc/auth_gss/auth_gss_internal.h
 net/sunrpc/auth_gss/gss_generic_token.c
 net/sunrpc/auth_gss/gss_mech_switch.c
 net/sunrpc/auth_gss/gss_rpc_upcall.c
@@ -7441,6 +7474,8 @@ net/unix/Kconfig
 net/unix/Makefile
 net/unix/af_unix.c
 net/unix/garbage.c
+net/unix/scm.c
+net/unix/scm.h
 net/unix/sysctl_net_unix.c
 net/vmw_vsock/Kconfig
 net/vmw_vsock/Makefile

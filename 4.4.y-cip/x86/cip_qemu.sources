@@ -1,5 +1,6 @@
 COPYING
 CREDITS
+KNOWN-BUGS
 Kbuild
 Kconfig
 MAINTAINERS
@@ -4698,6 +4699,7 @@ include/linux/iocontext.h
 include/linux/iommu-common.h
 include/linux/iommu-helper.h
 include/linux/iommu.h
+include/linux/iopoll.h
 include/linux/ioport.h
 include/linux/ioprio.h
 include/linux/iova.h
@@ -4724,13 +4726,13 @@ include/linux/jump_label.h
 include/linux/jump_label_ratelimit.h
 include/linux/kaiser.h
 include/linux/kallsyms.h
+include/linux/kasan-checks.h
 include/linux/kasan.h
 include/linux/kbd_diacr.h
 include/linux/kbd_kern.h
 include/linux/kbuild.h
 include/linux/kconfig.h
 include/linux/kcore.h
-include/linux/kd.h
 include/linux/kdb.h
 include/linux/kdebug.h
 include/linux/kdev_t.h
@@ -4760,6 +4762,7 @@ include/linux/ksm.h
 include/linux/kthread.h
 include/linux/ktime.h
 include/linux/kvm_para.h
+include/linux/l2tp.h
 include/linux/latencytop.h
 include/linux/lcm.h
 include/linux/leds.h
@@ -4887,6 +4890,7 @@ include/linux/oid_registry.h
 include/linux/once.h
 include/linux/oom.h
 include/linux/osq_lock.h
+include/linux/overflow.h
 include/linux/page-flags-layout.h
 include/linux/page-flags.h
 include/linux/page-isolation.h
@@ -4955,6 +4959,7 @@ include/linux/ppp_channel.h
 include/linux/ppp_defs.h
 include/linux/pps_kernel.h
 include/linux/pr.h
+include/linux/prandom.h
 include/linux/preempt.h
 include/linux/prefetch.h
 include/linux/printk.h
@@ -5629,6 +5634,7 @@ include/uapi/linux/kexec.h
 include/uapi/linux/keyboard.h
 include/uapi/linux/keyctl.h
 include/uapi/linux/kvm_para.h
+include/uapi/linux/l2tp.h
 include/uapi/linux/libc-compat.h
 include/uapi/linux/limits.h
 include/uapi/linux/loop.h
@@ -5902,7 +5908,6 @@ kernel/debug/kdb/Makefile
 kernel/debug/kdb/kdb_cmds
 kernel/delayacct.c
 kernel/dma.c
-kernel/elfcore.c
 kernel/events/Makefile
 kernel/events/callchain.c
 kernel/events/core.c
@@ -5915,7 +5920,6 @@ kernel/extable.c
 kernel/fork.c
 kernel/freezer.c
 kernel/futex.c
-kernel/futex_compat.c
 kernel/gcov/Kconfig
 kernel/gcov/Makefile
 kernel/groups.c
@@ -6263,6 +6267,7 @@ lib/zlib_inflate/inftrees.h
 lib/zlib_inflate/infutil.c
 lib/zlib_inflate/infutil.h
 localversion-cip
+localversion-st
 mm/Kconfig
 mm/Kconfig.debug
 mm/Makefile
@@ -6468,7 +6473,6 @@ net/ipv4/netfilter/iptable_filter.c
 net/ipv4/netfilter/iptable_mangle.c
 net/ipv4/netfilter/iptable_nat.c
 net/ipv4/netfilter/nf_conntrack_l3proto_ipv4.c
-net/ipv4/netfilter/nf_conntrack_l3proto_ipv4_compat.c
 net/ipv4/netfilter/nf_conntrack_proto_icmp.c
 net/ipv4/netfilter/nf_defrag_ipv4.c
 net/ipv4/netfilter/nf_log_arp.c
@@ -6780,6 +6784,7 @@ net/sunrpc/auth.c
 net/sunrpc/auth_generic.c
 net/sunrpc/auth_gss/Makefile
 net/sunrpc/auth_gss/auth_gss.c
+net/sunrpc/auth_gss/auth_gss_internal.h
 net/sunrpc/auth_gss/gss_generic_token.c
 net/sunrpc/auth_gss/gss_mech_switch.c
 net/sunrpc/auth_gss/gss_rpc_upcall.c
@@ -6819,6 +6824,8 @@ net/unix/Kconfig
 net/unix/Makefile
 net/unix/af_unix.c
 net/unix/garbage.c
+net/unix/scm.c
+net/unix/scm.h
 net/unix/sysctl_net_unix.c
 net/vmw_vsock/Kconfig
 net/vmw_vsock/Makefile

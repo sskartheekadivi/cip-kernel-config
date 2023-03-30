@@ -1,5 +1,6 @@
 COPYING
 CREDITS
+KNOWN-BUGS
 Kbuild
 Kconfig
 MAINTAINERS
@@ -39,6 +40,7 @@ arch/arm/boot/dts/am335x-evm.dts
 arch/arm/boot/dts/am335x-evmsk.dts
 arch/arm/boot/dts/am335x-igep0033.dtsi
 arch/arm/boot/dts/am335x-lxm.dts
+arch/arm/boot/dts/am335x-moxa-uc-8100-me-t.dts
 arch/arm/boot/dts/am335x-nano.dts
 arch/arm/boot/dts/am335x-pepper.dts
 arch/arm/boot/dts/am335x-phycore-som.dtsi
@@ -842,6 +844,10 @@ arch/arm/boot/dts/r8a73a4-ape6evm.dts
 arch/arm/boot/dts/r8a73a4.dtsi
 arch/arm/boot/dts/r8a7740-armadillo800eva.dts
 arch/arm/boot/dts/r8a7740.dtsi
+arch/arm/boot/dts/r8a7742-iwg21d-q7-dbcm-ca.dts
+arch/arm/boot/dts/r8a7742-iwg21d-q7.dts
+arch/arm/boot/dts/r8a7742-iwg21m.dtsi
+arch/arm/boot/dts/r8a7742.dtsi
 arch/arm/boot/dts/r8a7743-iwg20d-q7-dbcm-ca.dts
 arch/arm/boot/dts/r8a7743-iwg20d-q7.dts
 arch/arm/boot/dts/r8a7743-iwg20m.dtsi
@@ -1539,7 +1545,6 @@ arch/arm/kernel/process.c
 arch/arm/kernel/ptrace.c
 arch/arm/kernel/reboot.c
 arch/arm/kernel/reboot.h
-arch/arm/kernel/return_address.c
 arch/arm/kernel/setup.c
 arch/arm/kernel/signal.c
 arch/arm/kernel/sigreturn_codes.S
@@ -5513,6 +5518,7 @@ include/linux/iocontext.h
 include/linux/iommu-common.h
 include/linux/iommu-helper.h
 include/linux/iommu.h
+include/linux/iopoll.h
 include/linux/ioport.h
 include/linux/ioprio.h
 include/linux/ip.h
@@ -5540,12 +5546,12 @@ include/linux/jump_label.h
 include/linux/jump_label_ratelimit.h
 include/linux/kaiser.h
 include/linux/kallsyms.h
+include/linux/kasan-checks.h
 include/linux/kasan.h
 include/linux/kbd_diacr.h
 include/linux/kbd_kern.h
 include/linux/kbuild.h
 include/linux/kconfig.h
-include/linux/kd.h
 include/linux/kdb.h
 include/linux/kdebug.h
 include/linux/kdev_t.h
@@ -5573,6 +5579,7 @@ include/linux/kref.h
 include/linux/ksm.h
 include/linux/kthread.h
 include/linux/ktime.h
+include/linux/l2tp.h
 include/linux/latencytop.h
 include/linux/lcm.h
 include/linux/leds.h
@@ -5718,6 +5725,7 @@ include/linux/of_reserved_mem.h
 include/linux/once.h
 include/linux/oom.h
 include/linux/osq_lock.h
+include/linux/overflow.h
 include/linux/page-flags-layout.h
 include/linux/page-flags.h
 include/linux/page-isolation.h
@@ -5786,6 +5794,7 @@ include/linux/ppp_channel.h
 include/linux/ppp_defs.h
 include/linux/pps_kernel.h
 include/linux/pr.h
+include/linux/prandom.h
 include/linux/preempt.h
 include/linux/prefetch.h
 include/linux/printk.h
@@ -6402,6 +6411,7 @@ include/uapi/linux/kernel.h
 include/uapi/linux/kexec.h
 include/uapi/linux/keyboard.h
 include/uapi/linux/keyctl.h
+include/uapi/linux/l2tp.h
 include/uapi/linux/libc-compat.h
 include/uapi/linux/limits.h
 include/uapi/linux/loop.h
@@ -6616,7 +6626,6 @@ kernel/cred.c
 kernel/debug/Makefile
 kernel/debug/kdb/Makefile
 kernel/debug/kdb/kdb_cmds
-kernel/elfcore.c
 kernel/events/Makefile
 kernel/events/callchain.c
 kernel/events/core.c
@@ -6932,6 +6941,7 @@ lib/zlib_inflate/inftrees.h
 lib/zlib_inflate/infutil.c
 lib/zlib_inflate/infutil.h
 localversion-cip
+localversion-st
 mm/Kconfig
 mm/Kconfig.debug
 mm/Makefile
@@ -7321,6 +7331,8 @@ net/unix/Kconfig
 net/unix/Makefile
 net/unix/af_unix.c
 net/unix/garbage.c
+net/unix/scm.c
+net/unix/scm.h
 net/unix/sysctl_net_unix.c
 net/vmw_vsock/Kconfig
 net/vmw_vsock/Makefile
