@@ -1,7 +1,7 @@
 # Kernel source tree to use
 KSRC := ../kernel
 
-CIP_KERNELS := 4.4.y-cip 4.4.y-cip-rt 4.19.y-cip 4.19.y-cip-rt 5.10.y-cip 5.10.y-cip-rt
+CIP_KERNELS := 4.4.y-cip 4.4.y-cip-rt 4.19.y-cip 4.19.y-cip-rt 5.10.y-cip 5.10.y-cip-rt 6.1.y-cip 6.1.y-cip-rt
 
 # Full .config files provided, and the defconfig files generated from them
 CONFIG_SRC := 4.4.y-cip/arm/siemens_am57xx-pxm3.config 4.4.y-cip/arm/siemens_dcu2.config 4.4.y-cip/x86/siemens_iot2000.config \
