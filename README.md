@@ -25,7 +25,8 @@ generated from them should also be listed in the appropriate
 In the root of the repository there is a subdirectory for each
 maintained CIP kernel branch, with the `linux-` prefix omitted.  For
 example, configurations for the `linux-4.4.y-cip` branch are under the
-`4.4.y-cip` subdirectory.
+`4.4.y-cip` subdirectory. Also, directories without "-cip" contain
+configuration files for LTS testing.
 
 In each of those there is a subdirectory for each architecture that's
 used, using kernel source architecture names.  For example, all x86
