@@ -69,6 +69,7 @@ Mapping between boards in LAVA test lab and config files is as follows:
 | qemu-x86_64\*     | qemu                     | x86/cip_qemu_defconfig             |
 | qemu-arm\*        | qemu                     | arm/cip_qemu_defconfig             |
 | qemu-arm64\*      | qemu                     | arm64/cip_qemu_defconfig           |
+| qemu-riscv        | qemu                     | riscv/qemu_riscv64_defconfig       |
 | iwg20m-g1m\*      | r8a7743-iwg20d-q7        | arm/renesas_shmobile_defconfig     |
 | iwg22m            | r8a7745-iwg22d-sodimm    | arm/renesas_shmobile_defconfig     |
 | iwg23m            | r8a77470-iwg23s-sbc      | arm/renesas_shmobile_defconfig     |
