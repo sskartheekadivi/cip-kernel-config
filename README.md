@@ -73,6 +73,7 @@ Mapping between boards in LAVA test lab and config files is as follows:
 | iwg22m            | r8a7745-iwg22d-sodimm    | arm/renesas_shmobile_defconfig     |
 | iwg23m            | r8a77470-iwg23s-sbc      | arm/renesas_shmobile_defconfig     |
 | hihope-rzg2m\*    | r8a774a1-hihope-rzg2m-ex | arm64/renesas_defconfig            |
+| hihope-rzg2n\*    | r8a774b1-hihope-rzg2n-ex | arm64/renesas_defconfig            |
 | ek874             | r8a774c0-ek874           | arm64/renesas_defconfig            |
 | ipc227e\*         | x86-simatic-ipc227e      | x86/siemens_ipc227e_defconfig      |
 | plathome_obsvx2\* | x86-openblocks-iot-vx2   | x86/plathome_obsvx2_defconfig      |
