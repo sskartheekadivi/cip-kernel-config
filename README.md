@@ -25,7 +25,8 @@ generated from them should also be listed in the appropriate
 In the root of the repository there is a subdirectory for each
 maintained CIP kernel branch, with the `linux-` prefix omitted.  For
 example, configurations for the `linux-4.4.y-cip` branch are under the
-`4.4.y-cip` subdirectory.
+`4.4.y-cip` subdirectory. Also, directories without "-cip" contain
+configuration files for upstream stable/LTS testing.
 
 In each of those there is a subdirectory for each architecture that's
 used, using kernel source architecture names.  For example, all x86
@@ -61,17 +62,23 @@ The `clean_sources` target will remove all generated files.
 
 Mapping between boards in LAVA test lab and config files is as follows:
 
-| Alias          | Device type in LAVA      | Config file                        |
-| ---            | ---                      | ---                                |
-| bbb\*          | beaglebone-black         | arm/cip_bbb_defconfig              |
-| socfpga\*      | de0-nano-soc             | arm/siemens_de0-nano-soc_defconfig |
-| qemu-x86_64\*  | qemu                     | x86/cip_qemu_defconfig             |
-| iwg20m-g1m\*   | r8a7743-iwg20d-q7        | arm/renesas_shmobile_defconfig     |
-| iwg22m         | r8a7745-iwg22d-sodimm    | arm/renesas_shmobile_defconfig     |
-| iwg23m         | r8a77470-iwg23s-sbc      | arm/renesas_shmobile_defconfig     |
-| hihope-rzg2m\* | r8a774a1-hihope-rzg2m-ex | arm64/renesas_defconfig            |
-| ek874          | r8a774c0-ek874           | arm64/renesas_defconfig            |
-| ipc227e\*      | x86                      | x86/siemens_ipc227e_defconfig      |
+| Alias             | Device type in LAVA      | Config file                        |
+| ---               | ---                      | ---                                |
+| bbb\*             | beaglebone-black         | arm/cip_bbb_defconfig              |
+| socfpga\*         | de0-nano-soc             | arm/siemens_de0-nano-soc_defconfig |
+| qemu-x86_64\*     | qemu                     | x86/cip_qemu_defconfig             |
+| qemu-arm\*        | qemu                     | arm/cip_qemu_defconfig             |
+| qemu-arm64\*      | qemu                     | arm64/cip_qemu_defconfig           |
+| qemu-riscv        | qemu                     | riscv/qemu_riscv64_defconfig       |
+| iwg20m-g1m\*      | r8a7743-iwg20d-q7        | arm/renesas_shmobile_defconfig     |
+| iwg22m            | r8a7745-iwg22d-sodimm    | arm/renesas_shmobile_defconfig     |
+| iwg23m            | r8a77470-iwg23s-sbc      | arm/renesas_shmobile_defconfig     |
+| hihope-rzg2m\*    | r8a774a1-hihope-rzg2m-ex | arm64/renesas_defconfig            |
+| hihope-rzg2n      | r8a774b1-hihope-rzg2n-ex | arm64/renesas_defconfig            |
+| ek874             | r8a774c0-ek874           | arm64/renesas_defconfig            |
+| ipc227e\*         | x86-simatic-ipc227e      | x86/siemens_ipc227e_defconfig      |
+| plathome_obsvx2\* | x86-openblocks-iot-vx2   | x86/plathome_obsvx2_defconfig      |
+| zcu102\*          | zynqmp-zcu102            | arm64/ctj_zynqmp_defconfig         |
 
 \* Official CIP reference platform.
 
