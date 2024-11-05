@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-set -e
 usage() {
 	echo "This script merges the cip kernel configurations into one."
 	echo "Usage: $0 <kernel_dir> <arch> <kernel_version> [kconfig_files]"
@@ -89,6 +88,11 @@ case  $KERNEL_VERSION_POSTFIX  in
 		echo "unkown $KERNEL_VERSION_POSTFIX"
 		;;
 esac
+if [ -z "$filtered_tags" ]; then
+	echo "no release found for kernel version: '$KERNEL_VERSION'"
+	exit 1
+fi
+set -e
 merge_identifer="${KERNEL_VERSION}_${KERNEL_VERSION_POSTFIX}_${ARCH}"
 latest_kernel_tag=$( echo "$filtered_tags" | sort -V | tail -n 1)
 git  -C "$KERNEL_DIR" checkout "$latest_kernel_tag"
