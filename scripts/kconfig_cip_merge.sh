@@ -15,7 +15,7 @@ check_config_repo() {
 		git clone "$KERNEL_CONFIG_REPO" "$current_dir"/cip-kernel-config
 		KERNEL_CONFIG_REPO="$current_dir"/cip-kernel-config
 	fi
-	configs=$(find "$KERNEL_CONFIG_REPO"/"$KERNEL_VERSION".y*"$KERNEL_VERSION_POSTFIX"/"$ARCH" -name "*_defconfig")
+	configs=$(find "$KERNEL_CONFIG_REPO"/"$KERNEL_VERSION".y"$KERNEL_VERSION_POSTFIX"/"$ARCH" -name "*_defconfig")
 }
 
 script_dir=$(dirname "$(readlink -f "$0")")
@@ -26,7 +26,7 @@ KERNEL_VERSION="$3"
 
 case $KERNEL_VERSION in
 	*cip|*rt)
-		KERNEL_VERSION_POSTFIX=${KERNEL_VERSION#*-}
+		KERNEL_VERSION_POSTFIX=-${KERNEL_VERSION#*-}
 		KERNEL_VERSION=${KERNEL_VERSION%%-*}
 		;;
 	*)
