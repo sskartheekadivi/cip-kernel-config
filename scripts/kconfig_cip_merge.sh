@@ -38,7 +38,6 @@ KERNEL_CONFIG_REPO="${KERNEL_CONFIG_REPO:-.}"
 if [ -z "$KERNEL_DIR" ] || [ -z "$ARCH" ] || [ -z "$KERNEL_VERSION" ]; then
 	usage
 fi
-DISABLE_DIFFS="false"
 case  "$#" in
 	1|2)
 		usage
@@ -104,7 +103,7 @@ make  savedefconfig
 cp  defconfig "$current_dir/merged_defconfig_$merge_identifer"
 popd || exit 1
 
-if [ ${DISABLE_DIFFS} = "true" ]; then
+if [ "${DISABLE_DIFFS}" = "true" ]; then
 	exit 0
 fi
 diff_location="$current_dir"/"$KERNEL_VERSION${KERNEL_VERSION_POSTFIX}"
