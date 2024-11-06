@@ -71,18 +71,20 @@ if [ ! -d "$KERNEL_DIR" ]; then
 	exit 1
 fi
 kernel_tags=$(git  -C "$KERNEL_DIR" tag -l "v$KERNEL_VERSION*")
+MAJOR=$(cut -d. -f1 <<<"$KERNEL_VERSION")
+MINOR=$(cut -d. -f2 <<<"$KERNEL_VERSION")
 case  $KERNEL_VERSION_POSTFIX  in
 	*cip)
-		filtered_tags=$(echo "$kernel_tags" | grep -E '^.*-cip[0-9]+$')
+		filtered_tags=$(echo "$kernel_tags" | grep -E "v${MAJOR}.${MINOR}[\.]+[0-9]*-cip[0-9]+$")
 		;;
 	*cip-rt)
-		filtered_tags=$(echo "$kernel_tags" | grep -E '^.*-cip[0-9]+-rt[0-9]+$')
+		filtered_tags=$(echo "$kernel_tags" | grep -E "v${MAJOR}.${MINOR}[\.]+[0-9]*-cip[0-9]+-rt[0-9]+$")
 		;;
 	*rt)
-		filtered_tags=$(echo "$kernel_tags" | grep -E '^.*-rt[0-9]+$')
+		filtered_tags=$(echo "$kernel_tags" | grep -E "v${MAJOR}.${MINOR}[\.]+[0-9]*-rt[0-9]+$")
 		;;
 	"")
-		filtered_tags=$(echo "$kernel_tags" | grep -E '^v[0-9]+.[0-9]+.?[0-9]*$')
+		filtered_tags=$(echo "$kernel_tags" | grep -E "^v${MAJOR}.${MINOR}[\.]+[0-9]*$")
 		;;
 	*)
 		echo "unkown $KERNEL_VERSION_POSTFIX"
