@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-set -e
 usage() {
 	echo "This script merges the cip kernel configurations into one."
 	echo "Usage: $0 <kernel_dir> <arch> <kernel_version> [kconfig_files]"
@@ -15,7 +14,7 @@ check_config_repo() {
 		git clone "$KERNEL_CONFIG_REPO" "$current_dir"/cip-kernel-config
 		KERNEL_CONFIG_REPO="$current_dir"/cip-kernel-config
 	fi
-	configs=$(find "$KERNEL_CONFIG_REPO"/"$KERNEL_VERSION".y*"$KERNEL_VERSION_POSTFIX"/"$ARCH" -name "*_defconfig")
+	configs=$(find "$KERNEL_CONFIG_REPO"/"$KERNEL_VERSION".y"$KERNEL_VERSION_POSTFIX"/"$ARCH" -name "*_defconfig")
 }
 
 script_dir=$(dirname "$(readlink -f "$0")")
@@ -26,7 +25,7 @@ KERNEL_VERSION="$3"
 
 case $KERNEL_VERSION in
 	*cip|*rt)
-		KERNEL_VERSION_POSTFIX=${KERNEL_VERSION#*-}
+		KERNEL_VERSION_POSTFIX=-${KERNEL_VERSION#*-}
 		KERNEL_VERSION=${KERNEL_VERSION%%-*}
 		;;
 	*)
@@ -38,7 +37,6 @@ KERNEL_CONFIG_REPO="${KERNEL_CONFIG_REPO:-.}"
 if [ -z "$KERNEL_DIR" ] || [ -z "$ARCH" ] || [ -z "$KERNEL_VERSION" ]; then
 	usage
 fi
-DISABLE_DIFFS="false"
 case  "$#" in
 	1|2)
 		usage
@@ -73,23 +71,30 @@ if [ ! -d "$KERNEL_DIR" ]; then
 	exit 1
 fi
 kernel_tags=$(git  -C "$KERNEL_DIR" tag -l "v$KERNEL_VERSION*")
+MAJOR=$(cut -d. -f1 <<<"$KERNEL_VERSION")
+MINOR=$(cut -d. -f2 <<<"$KERNEL_VERSION")
 case  $KERNEL_VERSION_POSTFIX  in
 	*cip)
-		filtered_tags=$(echo "$kernel_tags" | grep -E '^.*-cip[0-9]+$')
+		filtered_tags=$(echo "$kernel_tags" | grep -E "v${MAJOR}.${MINOR}[\.]+[0-9]*-cip[0-9]+$")
 		;;
 	*cip-rt)
-		filtered_tags=$(echo "$kernel_tags" | grep -E '^.*-cip[0-9]+-rt[0-9]+$')
+		filtered_tags=$(echo "$kernel_tags" | grep -E "v${MAJOR}.${MINOR}[\.]+[0-9]*-cip[0-9]+-rt[0-9]+$")
 		;;
 	*rt)
-		filtered_tags=$(echo "$kernel_tags" | grep -E '^.*-rt[0-9]+$')
+		filtered_tags=$(echo "$kernel_tags" | grep -E "v${MAJOR}.${MINOR}[\.]+[0-9]*-rt[0-9]+$")
 		;;
 	"")
-		filtered_tags=$(echo "$kernel_tags" | grep -E '^v[0-9]+.[0-9]+.?[0-9]*$')
+		filtered_tags=$(echo "$kernel_tags" | grep -E "^v${MAJOR}.${MINOR}[\.]+[0-9]*$")
 		;;
 	*)
 		echo "unkown $KERNEL_VERSION_POSTFIX"
 		;;
 esac
+if [ -z "$filtered_tags" ]; then
+	echo "no release found for kernel version: '$KERNEL_VERSION'"
+	exit 1
+fi
+set -e
 merge_identifer="${KERNEL_VERSION}_${KERNEL_VERSION_POSTFIX}_${ARCH}"
 latest_kernel_tag=$( echo "$filtered_tags" | sort -V | tail -n 1)
 git  -C "$KERNEL_DIR" checkout "$latest_kernel_tag"
@@ -104,7 +109,7 @@ make  savedefconfig
 cp  defconfig "$current_dir/merged_defconfig_$merge_identifer"
 popd || exit 1
 
-if [ ${DISABLE_DIFFS} = "true" ]; then
+if [ "${DISABLE_DIFFS}" = "true" ]; then
 	exit 0
 fi
 diff_location="$current_dir"/"$KERNEL_VERSION${KERNEL_VERSION_POSTFIX}"

@@ -2,3 +2,7 @@
 \#*#
 *.config
 all-enabled
+*.log
+*.old
+merged_*
+parsed_*
