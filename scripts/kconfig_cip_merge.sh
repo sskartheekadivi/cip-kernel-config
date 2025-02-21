@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 usage() {
 	echo "This script merges the cip kernel configurations into one."
-	echo "Usage: $0 <kernel_dir> <arch> <kernel_version> [kconfig_files]"
+	echo "Usage: $0 -k <kernel_dir> -a <arch> -v <kernel_version> [-f kconfig_files]"
 	echo "  kernel_dir: path to the kernel source directory"
 	echo "  arch: architecture of the kernel"
 	echo "  kernel_version: version of the kernel"
@@ -9,140 +9,213 @@ usage() {
 	exit 1
 }
 
-check_config_repo() {
-	if [ ! -d "$KERNEL_CONFIG_REPO" ]; then
-		git clone "$KERNEL_CONFIG_REPO" "$current_dir"/cip-kernel-config
-		KERNEL_CONFIG_REPO="$current_dir"/cip-kernel-config
-	fi
-	def_configs=$(find "$KERNEL_CONFIG_REPO"/"$KERNEL_VERSION".y"$KERNEL_VERSION_POSTFIX"/"$ARCH" -name "*_defconfig")
-}
+generate_merged_config() {
+	local KERNEL_SRC_DIR="$1"
+	local ARCH="$2"
+	local KERNEL_VERSION_DIR="$3"
+	local additional_configs="$4"
+	local script_dir=""
+	script_dir=$(dirname "$(readlink -f "$0")")
+	local current_dir=""
+	current_dir=$(pwd)
 
-script_dir=$(dirname "$(readlink -f "$0")")
-current_dir=$(pwd)
-KERNEL_DIR="$1"
-ARCH="$2"
-KERNEL_VERSION_DIR="$3"
-DISABLE_DIFFS=${DISABLE_DIFFS:-true}
-case $KERNEL_VERSION_DIR in
-	*cip|*rt)
-		KERNEL_VERSION_POSTFIX=-${KERNEL_VERSION_DIR#*-}
-		KERNEL_VERSION=${KERNEL_VERSION_DIR%%-*}
-		;;
-	*)
-		KERNEL_VERSION="${KERNEL_VERSION_DIR}"
-		;;
-esac
-MAJOR=$(cut -d. -f1 <<<"$KERNEL_VERSION")
-MINOR=$(cut -d. -f2 <<<"$KERNEL_VERSION")
-KERNEL_VERSION="${MAJOR}.${MINOR}"
-KERNEL_CONFIG_REPO="${KERNEL_CONFIG_REPO:-.}"
-if [ -z "$KERNEL_DIR" ] || [ -z "$ARCH" ] || [ -z "$KERNEL_VERSION_DIR" ]; then
-	usage
-fi
-case  "$#" in
-	1|2)
-		usage
-		;;
-	3)
-		true
-		;;
-	*)
-		shift 3
-		additional_configs="$*"
-		;;
-esac
-check_config_repo
-export 	ARCH
-export 	SRCARCH="$ARCH"
-
-# we nee to export these variables to make kconfig.py work
-# as the variables are used by the  kernel Kconfig files
-# as the content is not important set them to some sane dummy values
-export  CC=gcc
-export  LD=ld
-export  OBjCOPY=objcopy
-export  RUSTC=rustc
-export  BINDGEN=bindgen
-export  KSRC=$KERNEL_DIR
-export  srctree=$KERNEL_DIR
-
-if [ ! -d "$KERNEL_DIR" ]; then
-	echo "Kernel directory $KERNEL_DIR does not exist"
-	exit 1
-fi
-kernel_tags=$(git  -C "$KERNEL_DIR" tag -l "v$KERNEL_VERSION*")
-case  $KERNEL_VERSION_POSTFIX  in
-	*cip)
-		filtered_tags=$(echo "$kernel_tags" | grep -E "v${MAJOR}.${MINOR}[\.]+[0-9]*-cip[0-9]+$")
-		;;
-	*cip-rt)
-		filtered_tags=$(echo "$kernel_tags" | grep -E "v${MAJOR}.${MINOR}[\.]+[0-9]*-cip[0-9]+-rt[0-9]+$")
-		;;
-	*rt)
-		filtered_tags=$(echo "$kernel_tags" | grep -E "v${MAJOR}.${MINOR}[\.]+[0-9]*-rt[0-9]+$")
-		;;
-	"")
-		filtered_tags=$(echo "$kernel_tags" | grep -E "^v${MAJOR}.${MINOR}[\.]+[0-9]*$")
-		;;
-	*)
-		echo "unkown $KERNEL_VERSION_POSTFIX"
-		;;
-esac
-if [ -z "$filtered_tags" ]; then
-	echo "no release found for kernel version: '$KERNEL_VERSION'"
-	exit 1
-fi
-set -e
-merge_identifer="${KERNEL_VERSION_DIR}_${ARCH}"
-latest_kernel_tag=$( echo "$filtered_tags" | sort -V | tail -n 1)
-git  -C "$KERNEL_DIR" checkout "$latest_kernel_tag"
-CONFIGS_DIR=$(mktemp -d)
-for defconfig in $def_configs; do
-	cp "$defconfig" "$KERNEL_DIR"/arch/"$ARCH"/configs/
-	pushd "$KERNEL_DIR" || exit 1
-	make "$(basename "$defconfig")"
-	cp .config "$CONFIGS_DIR"/$(basename "$defconfig")
-	popd || exit 1
-done
-configs=$(find "$CONFIGS_DIR" -name "*_defconfig")
-configs="${configs} ${additional_configs}"
-"$script_dir"/kconfig.py "$KERNEL_DIR"/Kconfig --handwritten-input-configs \
-	"$current_dir/merged_config_$merge_identifer" \
-	"$current_dir/parsed_kconfig_files_$merge_identifer" \
-	$configs 2>&1 | tee -p "$current_dir"/merged_config_"$merge_identifer".log
-
-cp  "$current_dir/merged_config_$merge_identifer" "$KERNEL_DIR"/.config
-pushd "$KERNEL_DIR" || exit 1
-make  savedefconfig
-cp  defconfig "$current_dir/merged_defconfig_$merge_identifer"
-popd || exit 1
-
-if [ "${DISABLE_DIFFS}" = "true" ]; then
-	rm -rf "$CONFIGS_DIR"
-	exit 0
-fi
-diff_location="$current_dir"/"$KERNEL_VERSION${KERNEL_VERSION_POSTFIX}"
-
-mkdir -p "${diff_location}"
-for  config in $configs; do
-	config_name="$(basename "$config")"
-
-	case $config_name in
-		*.cfg)
-			continue
+	case $KERNEL_VERSION_DIR in
+		*cip|*rt)
+			local KERNEL_VERSION_POSTFIX=-${KERNEL_VERSION_DIR#*-}
+			local KERNEL_VERSION=${KERNEL_VERSION_DIR%%-*}
 			;;
 		*)
-			true
+			local KERNEL_VERSION="${KERNEL_VERSION_DIR}"
 			;;
 	esac
-	cp "$config" "$KERNEL_DIR"/arch/"$ARCH"/configs/"$config_name"
-	pushd "$KERNEL_DIR" || exit 1
-	make "$config_name"
-	"$KERNEL_DIR"/scripts/diffconfig "$KERNEL_DIR"/.config "$current_dir/merged_config_${merge_identifer}"  > \
-		"$diff_location/diff_config_${merge_identifer}_$(basename "$config")"
-	popd || exit 1
-	"$KERNEL_DIR"/scripts/diffconfig "$config" "$current_dir/merged_defconfig_${merge_identifer}"  > \
-		"$diff_location/diff_defconfig_${merge_identifer}_$(basename "$config")"
-done
-rm -rf "$CONFIGS_DIR"
+	local MAJOR=""
+	MAJOR=$(cut -d. -f1 <<<"$KERNEL_VERSION")
+	local MINOR=""
+	MINOR=$(cut -d. -f2 <<<"$KERNEL_VERSION")
+	local KERNEL_VERSION="${MAJOR}.${MINOR}"
+	local KERNEL_CONFIG_REPO="${KERNEL_CONFIG_REPO:-.}"
+	def_configs=$(find "$KERNEL_CONFIG_REPO"/"$KERNEL_VERSION".y"$KERNEL_VERSION_POSTFIX"/"$ARCH" -name "*_defconfig")
+	export 	ARCH
+	export 	SRCARCH="$ARCH"
 
+	# we nee to export these variables to make kconfig.py work
+	# as the variables are used by the  kernel Kconfig files
+	# as the content is not important set them to some sane dummy values
+	export  CC=gcc
+	export  LD=ld
+	export  OBjCOPY=objcopy
+	export  RUSTC=rustc
+	export  BINDGEN=bindgen
+	export  KSRC=$KERNEL_SRC_DIR
+	export  srctree=$KERNEL_SRC_DIR
+
+	kernel_tags=$(git  -C "$KERNEL_SRC_DIR" tag -l "v$KERNEL_VERSION*")
+	case  $KERNEL_VERSION_POSTFIX  in
+		*cip)
+			filtered_tags=$(echo "$kernel_tags" | grep -E "v${MAJOR}.${MINOR}[\.]+[0-9]*-cip[0-9]+$")
+			;;
+		*cip-rt)
+			filtered_tags=$(echo "$kernel_tags" | grep -E "v${MAJOR}.${MINOR}[\.]+[0-9]*-cip[0-9]+-rt[0-9]+$")
+			;;
+		*rt)
+			filtered_tags=$(echo "$kernel_tags" | grep -E "v${MAJOR}.${MINOR}[\.]+[0-9]*-rt[0-9]+$")
+			;;
+		"")
+			filtered_tags=$(echo "$kernel_tags" | grep -E "^v${MAJOR}.${MINOR}[\.]+[0-9]*$")
+			;;
+		*)
+			echo "unkown $KERNEL_VERSION_POSTFIX"
+			;;
+	esac
+	if [ -z "$filtered_tags" ]; then
+		echo "no release found for kernel version: '$KERNEL_VERSION'"
+		exit 1
+	fi
+	set -e
+	merge_identifer="${KERNEL_VERSION_DIR}_${ARCH}"
+	latest_kernel_tag=$( echo "$filtered_tags" | sort -V | tail -n 1)
+	git  -C "$KERNEL_SRC_DIR" checkout "$latest_kernel_tag"
+	CONFIGS_DIR=$(mktemp -d)
+	for defconfig in $def_configs; do
+
+		defconfig_path="$KERNEL_SRC_DIR"/arch/"$ARCH"/configs/prepare_merge_defconfig
+		cp "$defconfig" "$defconfig_path"
+		pushd "$KERNEL_SRC_DIR" || exit 1
+		make prepare_merge_defconfig
+		cp .config "$CONFIGS_DIR"/$(basename "$defconfig")
+		popd || exit
+		[ -f "$defconfig_path" ] && rm "$defconfig_path"
+
+	done
+	configs=$(find "$CONFIGS_DIR" -name "*_defconfig")
+	configs="${configs} ${additional_configs}"
+	"$script_dir"/kconfig.py "$KERNEL_SRC_DIR"/Kconfig --handwritten-input-configs \
+		"$current_dir/merged_config_$merge_identifer" \
+		"$current_dir/parsed_kconfig_files_$merge_identifer" \
+		$configs 2>&1 | tee -p "$current_dir"/merged_config_"$merge_identifer".log
+
+	cp  "$current_dir/merged_config_$merge_identifer" "$KERNEL_SRC_DIR"/.config
+	pushd "$KERNEL_SRC_DIR" || exit 1
+	make  savedefconfig
+	cp  defconfig "$current_dir/merged_defconfig_$merge_identifer"
+	popd || exit 1
+
+	if [ "${ENABLE_DIFFS}" = "true" ]; then
+		diff_location="$current_dir"/"$KERNEL_VERSION${KERNEL_VERSION_POSTFIX}"
+
+		mkdir -p "${diff_location}"
+		for  config in $configs; do
+			config_name="$(basename "$config")"
+
+			case $config_name in
+				*.cfg)
+					continue
+					;;
+				*)
+					true
+					;;
+			esac
+			cp "$config" "$KERNEL_DIR"/arch/"$ARCH"/configs/"$config_name"
+			pushd "$KERNEL_DIR" || exit 1
+			make "$config_name"
+			"$KERNEL_SRC_DIR"/scripts/diffconfig "$KERNEL_SRC_DIR"/.config "$current_dir/merged_config_${merge_identifer}"  > \
+				"$diff_location/diff_config_${merge_identifer}_$(basename "$config")"
+			git restore "$KERNEL_DIR"/arch/"$ARCH"/configs/"$config_name"
+			popd || exit 1
+			"$KERNEL_SRC_DIR"/scripts/diffconfig "$config" "$current_dir/merged_defconfig_${merge_identifer}"  > \
+				"$diff_location/diff_defconfig_${merge_identifer}_$(basename "$config")"
+		done
+	fi
+	rm -rf "$CONFIGS_DIR"
+}
+
+while getopts ":a:df:hk:v:" option; do
+   case $option in
+      h)
+         usage
+	 ;;
+      k)
+	KERNELDIR=$OPTARG
+	;;
+      a)
+	case $OPTARG in
+	arm|arm64|x86|riscv)
+		 KERNELARCH=$OPTARG
+		;;
+	all)
+		KERNELARCH="arm arm64 riscv x86"
+		;;
+	*)
+		echo "unknown kernel architecture: $OPTARG"
+		exit 1
+		;;
+	esac
+	;;
+      f)
+	CONFIGFIXES=$OPTARG
+	;;
+      v)
+	case $OPTARG in
+	all)
+		KERNELVERSION=$(find . -path .git -prune -o -iname "[0-9].[0-9]*")
+		;;
+	*)
+		KERNELVERSION=$OPTARG
+		for version in $KERNELVERSION; do
+			if [ ! -d "$version" ]; then
+				echo "unknown kernel version: $version"
+				exit 1
+			fi
+		done
+		;;
+	esac
+	;;
+      d)
+	ENABLE_DIFFS=true
+	;;
+      *)
+	usage
+	;;
+   esac
+done
+if [ ! -d "$KERNELDIR" ]; then
+	echo "Kernel directory $KERNELDIR does not exist"
+	exit 1
+fi
+
+if [ -z "$KERNELVERSION" ]; then
+	echo "Kernel version is missing is missing"
+	exit 1
+fi
+
+if [ -z "$KERNELARCH" ]; then
+	echo "Kernel architecture is missing is missing"
+	exit 1
+fi
+
+for kernel_version_dir in $KERNELVERSION; do
+	kernel_version=$(basename "$kernel_version_dir")
+	case $kernel_version in
+	*-rt)
+		true
+	;;
+	*)
+	for arch in $KERNELARCH; do
+		fixup=""
+		if [ -f "merge_fixups/${arch}_fixes.cfg" ]; then
+			fixup="merge_fixups/${arch}_fixes.cfg"
+			if [ "$fixup" != "$CONFIGFIXES" ]; then
+				fixup="$fixup $CONFIGFIXES"
+			fi
+		fi
+		if [ -d "$kernel_version/$arch" ]; then
+			generate_merged_config "$KERNELDIR" "$arch" "$kernel_version" "$fixup"
+		fi
+		result="merged_defconfig_${kernel_version}_${arch}"
+		if [ -f "$result" ]; then
+			cp "${result}" "${kernel_version_dir}/${arch}/cip_merged_defconfig"
+		fi
+	done
+	;;
+	esac
+done
