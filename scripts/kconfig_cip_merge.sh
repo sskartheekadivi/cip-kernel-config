@@ -77,7 +77,10 @@ generate_merged_config() {
 	git  -C "$KERNEL_SRC_DIR" checkout "$latest_kernel_tag"
 	CONFIGS_DIR=$(mktemp -d)
 	for defconfig in $def_configs; do
-
+		# skip merged_config_defconfig, to get stable results
+		if [ "$(basename "$defconfig")" = "cip_merged_defconfig" ]; then
+			continue
+		fi
 		defconfig_path="$KERNEL_SRC_DIR"/arch/"$ARCH"/configs/prepare_merge_defconfig
 		cp "$defconfig" "$defconfig_path"
 		pushd "$KERNEL_SRC_DIR" || exit 1
