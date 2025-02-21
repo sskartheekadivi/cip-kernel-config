@@ -14,27 +14,29 @@ check_config_repo() {
 		git clone "$KERNEL_CONFIG_REPO" "$current_dir"/cip-kernel-config
 		KERNEL_CONFIG_REPO="$current_dir"/cip-kernel-config
 	fi
-	configs=$(find "$KERNEL_CONFIG_REPO"/"$KERNEL_VERSION".y"$KERNEL_VERSION_POSTFIX"/"$ARCH" -name "*_defconfig")
+	def_configs=$(find "$KERNEL_CONFIG_REPO"/"$KERNEL_VERSION".y"$KERNEL_VERSION_POSTFIX"/"$ARCH" -name "*_defconfig")
 }
 
 script_dir=$(dirname "$(readlink -f "$0")")
 current_dir=$(pwd)
 KERNEL_DIR="$1"
 ARCH="$2"
-KERNEL_VERSION="$3"
-
-case $KERNEL_VERSION in
+KERNEL_VERSION_DIR="$3"
+DISABLE_DIFFS=${DISABLE_DIFFS:-true}
+case $KERNEL_VERSION_DIR in
 	*cip|*rt)
-		KERNEL_VERSION_POSTFIX=-${KERNEL_VERSION#*-}
-		KERNEL_VERSION=${KERNEL_VERSION%%-*}
+		KERNEL_VERSION_POSTFIX=-${KERNEL_VERSION_DIR#*-}
+		KERNEL_VERSION=${KERNEL_VERSION_DIR%%-*}
 		;;
 	*)
-		true
+		KERNEL_VERSION="${KERNEL_VERSION_DIR}"
 		;;
 esac
-
+MAJOR=$(cut -d. -f1 <<<"$KERNEL_VERSION")
+MINOR=$(cut -d. -f2 <<<"$KERNEL_VERSION")
+KERNEL_VERSION="${MAJOR}.${MINOR}"
 KERNEL_CONFIG_REPO="${KERNEL_CONFIG_REPO:-.}"
-if [ -z "$KERNEL_DIR" ] || [ -z "$ARCH" ] || [ -z "$KERNEL_VERSION" ]; then
+if [ -z "$KERNEL_DIR" ] || [ -z "$ARCH" ] || [ -z "$KERNEL_VERSION_DIR" ]; then
 	usage
 fi
 case  "$#" in
@@ -42,16 +44,14 @@ case  "$#" in
 		usage
 		;;
 	3)
-		check_config_repo
+		true
 		;;
 	*)
 		shift 3
-		if [ -n "$KERNEL_CONFIG_REPO" ]; then
-			check_config_repo
-		fi
-		configs="$configs $*"
+		additional_configs="$*"
 		;;
 esac
+check_config_repo
 export 	ARCH
 export 	SRCARCH="$ARCH"
 
@@ -71,8 +71,6 @@ if [ ! -d "$KERNEL_DIR" ]; then
 	exit 1
 fi
 kernel_tags=$(git  -C "$KERNEL_DIR" tag -l "v$KERNEL_VERSION*")
-MAJOR=$(cut -d. -f1 <<<"$KERNEL_VERSION")
-MINOR=$(cut -d. -f2 <<<"$KERNEL_VERSION")
 case  $KERNEL_VERSION_POSTFIX  in
 	*cip)
 		filtered_tags=$(echo "$kernel_tags" | grep -E "v${MAJOR}.${MINOR}[\.]+[0-9]*-cip[0-9]+$")
@@ -95,9 +93,19 @@ if [ -z "$filtered_tags" ]; then
 	exit 1
 fi
 set -e
-merge_identifer="${KERNEL_VERSION}_${KERNEL_VERSION_POSTFIX}_${ARCH}"
+merge_identifer="${KERNEL_VERSION_DIR}_${ARCH}"
 latest_kernel_tag=$( echo "$filtered_tags" | sort -V | tail -n 1)
 git  -C "$KERNEL_DIR" checkout "$latest_kernel_tag"
+CONFIGS_DIR=$(mktemp -d)
+for defconfig in $def_configs; do
+	cp "$defconfig" "$KERNEL_DIR"/arch/"$ARCH"/configs/
+	pushd "$KERNEL_DIR" || exit 1
+	make "$(basename "$defconfig")"
+	cp .config "$CONFIGS_DIR"/$(basename "$defconfig")
+	popd || exit 1
+done
+configs=$(find "$CONFIGS_DIR" -name "*_defconfig")
+configs="${configs} ${additional_configs}"
 "$script_dir"/kconfig.py "$KERNEL_DIR"/Kconfig --handwritten-input-configs \
 	"$current_dir/merged_config_$merge_identifer" \
 	"$current_dir/parsed_kconfig_files_$merge_identifer" \
@@ -110,6 +118,7 @@ cp  defconfig "$current_dir/merged_defconfig_$merge_identifer"
 popd || exit 1
 
 if [ "${DISABLE_DIFFS}" = "true" ]; then
+	rm -rf "$CONFIGS_DIR"
 	exit 0
 fi
 diff_location="$current_dir"/"$KERNEL_VERSION${KERNEL_VERSION_POSTFIX}"
@@ -135,3 +144,5 @@ for  config in $configs; do
 	"$KERNEL_DIR"/scripts/diffconfig "$config" "$current_dir/merged_defconfig_${merge_identifer}"  > \
 		"$diff_location/diff_defconfig_${merge_identifer}_$(basename "$config")"
 done
+rm -rf "$CONFIGS_DIR"
+
