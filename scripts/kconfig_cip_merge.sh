@@ -97,6 +97,10 @@ generate_merged_config() {
 		"$current_dir/merged_config_$merge_identifer" \
 		"$current_dir/parsed_kconfig_files_$merge_identifer" \
 		$configs 2>&1 | tee -p "$current_dir"/merged_config_"$merge_identifer".log
+	if [ ! -f "$current_dir/merged_config_$merge_identifer" ]; then
+		echo "could not generate the configuration for $merge_identifer"
+		exit 1
+	fi
 	cp  "$current_dir/merged_config_$merge_identifer" "$KERNEL_SRC_DIR"/.config
 	pushd "$KERNEL_SRC_DIR" || exit 1
 	make  savedefconfig
