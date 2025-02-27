@@ -71,7 +71,6 @@ generate_merged_config() {
 		echo "no release found for kernel version: '$KERNEL_VERSION'"
 		exit 1
 	fi
-	set -e
 	merge_identifer="${KERNEL_VERSION_DIR}_${ARCH}"
 	latest_kernel_tag=$( echo "$filtered_tags" | sort -V | tail -n 1)
 	git  -C "$KERNEL_SRC_DIR" checkout "$latest_kernel_tag"
