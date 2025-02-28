@@ -20,6 +20,7 @@ import argparse
 import os
 import sys
 import textwrap
+import tempfile
 
 # Zephyr doesn't use tristate symbols. They're supported here just to make the
 # script a bit more generic.
@@ -106,7 +107,8 @@ def main():
     #
     # Kconfiglib caches calculated symbol values internally, so this is still
     # fast.
-    kconf.write_config(os.devnull)
+    tmp = tempfile.NamedTemporaryFile()
+    kconf.write_config(tmp.name)
 
     if kconf.warnings:
         # Put a blank line between warnings to make them easier to read
