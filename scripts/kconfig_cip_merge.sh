@@ -61,7 +61,7 @@ generate_merged_config() {
 			filtered_tags=$(echo "$kernel_tags" | grep -E "v${MAJOR}.${MINOR}[\.]+[0-9]*-rt[0-9]+$")
 			;;
 		"")
-			filtered_tags=$(echo "$kernel_tags" | grep -E "^v${MAJOR}.${MINOR}[\.]+[0-9]*$")
+			filtered_tags=$(echo "$kernel_tags" | grep -E "^v${MAJOR}.${MINOR}(\.[0-9]+)?(-rc[0-9]+)?$")
 			;;
 		*)
 			echo "unkown $KERNEL_VERSION_POSTFIX"
