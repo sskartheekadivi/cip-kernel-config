@@ -85,9 +85,8 @@ generate_merged_config() {
 		pushd "$KERNEL_SRC_DIR" || exit 1
 		make prepare_merge_defconfig
 		cp .config "$CONFIGS_DIR"/$(basename "$defconfig")
+		git clean -xdf
 		popd || exit
-		[ -f "$defconfig_path" ] && rm "$defconfig_path"
-
 	done
 	configs=$(find "$CONFIGS_DIR" -name "*_defconfig")
 	configs="${configs} ${additional_configs}"
@@ -104,6 +103,7 @@ generate_merged_config() {
 	pushd "$KERNEL_SRC_DIR" || exit 1
 	make  savedefconfig
 	cp  defconfig "$current_dir/merged_defconfig_$merge_identifer"
+	git clean -xdf
 	popd || exit 1
 
 	if [ "${ENABLE_DIFFS}" = "true" ]; then
