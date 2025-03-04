@@ -135,7 +135,7 @@ generate_merged_config() {
 	rm -rf "$CONFIGS_DIR"
 }
 
-while getopts ":a:df:hk:v:" option; do
+while getopts ":a:cdf:hk:v:" option; do
    case $option in
       h)
          usage
@@ -179,14 +179,19 @@ while getopts ":a:df:hk:v:" option; do
       d)
 	ENABLE_DIFFS=true
 	;;
+      c)
+	COPY_ONLY=true
+	;;
       *)
 	usage
 	;;
    esac
 done
-if [ ! -d "$KERNELDIR" ]; then
-	echo "Kernel directory $KERNELDIR does not exist"
-	exit 1
+if [ "$COPY_ONLY" != "true" ]; then
+	if [ ! -d "$KERNELDIR" ]; then
+		echo "Kernel directory $KERNELDIR does not exist"
+		exit 1
+	fi
 fi
 
 if [ -z "$KERNELVERSION" ]; then
@@ -208,14 +213,16 @@ for kernel_version_dir in $KERNELVERSION; do
 	*)
 	for arch in $KERNELARCH; do
 		fixup=""
-		if [ -f "merge_fixups/${arch}_fixes.cfg" ]; then
-			fixup="merge_fixups/${arch}_fixes.cfg"
-			if [ "$fixup" != "$CONFIGFIXES" ]; then
-				fixup="$fixup $CONFIGFIXES"
+		if [ "$COPY_ONLY" != "true" ]; then
+			if [ -f "merge_fixups/${arch}_fixes.cfg" ]; then
+				fixup="merge_fixups/${arch}_fixes.cfg"
+				if [ "$fixup" != "$CONFIGFIXES" ]; then
+					fixup="$fixup $CONFIGFIXES"
+				fi
 			fi
-		fi
-		if [ -d "$kernel_version/$arch" ]; then
-			generate_merged_config "$KERNELDIR" "$arch" "$kernel_version" "$fixup"
+			if [ -d "$kernel_version/$arch" ]; then
+				generate_merged_config "$KERNELDIR" "$arch" "$kernel_version" "$fixup"
+			fi
 		fi
 		result="merged_defconfig_${kernel_version}_${arch}"
 		if [ -f "$result" ]; then
