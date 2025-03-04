@@ -88,7 +88,7 @@ generate_merged_config() {
 		git clean -xdf
 		popd || exit
 	done
-	configs=$(find "$CONFIGS_DIR" -name "*_defconfig")
+	configs=$(find "$CONFIGS_DIR" -name "*_defconfig"  -print0 | sort -z | xargs -r0 )
 	configs="${configs} ${additional_configs}"
 	"$script_dir"/kconfig.py $(readlink -f "$KERNEL_SRC_DIR"/Kconfig) \
 		--handwritten-input-configs \
