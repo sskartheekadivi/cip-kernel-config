@@ -6,3 +6,4 @@ all-enabled
 *.old
 merged_*
 parsed_*
+linux/
