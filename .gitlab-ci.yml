@@ -27,7 +27,7 @@ test-no-changed-defconfig:
     - git -C linux remote add cip https://gitlab.com/cip-project/cip-kernel/linux-cip.git
     - git -C linux fetch -ap cip
   script:
-    - ./scripts/kconfig_cip_merge.sh -k linux -a all -v "${KERNEL_VERSIONS}" > "merge.log"
+    - ./scripts/kconfig_cip_merge.sh -u -k linux -a all -v "${KERNEL_VERSIONS}" > "merge.log"
     - git diff --stat --exit-code
   artifacts:
     when: always
