@@ -9,6 +9,7 @@ usage() {
 	exit 1
 }
 
+
 generate_merged_config() {
 	local KERNEL_SRC_DIR="$1"
 	local ARCH="$2"
@@ -68,12 +69,19 @@ generate_merged_config() {
 			;;
 	esac
 	if [ -z "$filtered_tags" ]; then
+		if [ "${USE_COMMIT}" = "true" ]; then
+			kernel_branch=$(git  -C "$KERNEL_SRC_DIR" branch -r | grep -E "^[^/]+./linux-$KERNEL_VERSION_DIR$" | tr -d '[:blank:]')
+			checkout_target=$(git -C "$KERNEL_SRC_DIR" rev-parse "$kernel_branch")
+		fi
+	else
+		checkout_target=$( echo "$filtered_tags" | sort -V | tail -n 1)
+	fi
+	if [ -z "$checkout_target" ]; then
 		echo "no release found for kernel version: '$KERNEL_VERSION'"
 		exit 1
 	fi
 	merge_identifer="${KERNEL_VERSION_DIR}_${ARCH}"
-	latest_kernel_tag=$( echo "$filtered_tags" | sort -V | tail -n 1)
-	git  -C "$KERNEL_SRC_DIR" checkout "$latest_kernel_tag"
+	git  -C "$KERNEL_SRC_DIR" checkout "$checkout_target"
 	CONFIGS_DIR=$(mktemp -d)
 	for defconfig in $def_configs; do
 		# skip merged_config_defconfig, to get stable results
@@ -135,7 +143,7 @@ generate_merged_config() {
 	rm -rf "$CONFIGS_DIR"
 }
 
-while getopts ":a:cdf:hk:v:" option; do
+while getopts ":a:cdf:hk:uv:" option; do
    case $option in
       h)
          usage
@@ -181,6 +189,9 @@ while getopts ":a:cdf:hk:v:" option; do
 	;;
       c)
 	COPY_ONLY=true
+	;;
+      u)
+	USE_COMMIT=true
 	;;
       *)
 	usage
