@@ -35,3 +35,4 @@ test-no-changed-defconfig:
       - '*.log'
       - 'merged_*'
 
+
