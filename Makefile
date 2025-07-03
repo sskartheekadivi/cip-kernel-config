@@ -90,4 +90,7 @@ check : $(CONFIG_SRC) $(CONFIG_GEN)
 	)
 .PHONY : check
 
+update_mergedconfig:
+	scripts/kconfig_cip_merge.sh -u -k $(KSRC) -a all -v all
+
 .NOTPARALLEL:

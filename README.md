@@ -100,3 +100,14 @@ a sequence of mappings, where each mapping can have the keys:
 
 Running `make check` will show the relevant warnings for each
 configuration.
+
+## Submitting a patch
+
+When submitting a patch, please run the following and add a commit that updates
+merged_defconfig.
+
+```
+$ make update_mergedconfig
+$ git commit -asm "update_mergedconfig: Update"
+```
+
