@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+set -e
+
 usage() {
 	echo "This script merges the cip kernel configurations into one."
 	echo "Usage: $0 -k <kernel_dir> -a <arch> -v <kernel_version> [-f kconfig_files]"
