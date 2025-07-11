@@ -11,14 +11,13 @@ usage() {
 	exit 1
 }
 
-
+script_dir=$(dirname "$(readlink -f "$0")")
+git_top_level_dir=$(git -C "$script_dir" rev-parse --show-toplevel)
 generate_merged_config() {
 	local KERNEL_SRC_DIR="$1"
 	local ARCH="$2"
 	local KERNEL_VERSION_DIR="$3"
 	local additional_configs="$4"
-	local script_dir=""
-	script_dir=$(dirname "$(readlink -f "$0")")
 	local current_dir=""
 	current_dir=$(pwd)
 
@@ -173,7 +172,10 @@ while getopts ":a:cdf:hk:uv:" option; do
       v)
 	case $OPTARG in
 	all)
-		KERNELVERSION=$(find . -path .git -prune -o -iname "[0-9].[0-9]*")
+		KERNELVERSION=$(find "$git_top_level_dir" \
+			\( -path .git -prune -o \
+			-path "${git_top_level_dir}"/.git -prune \
+					\) -o -iname "[0-9].[0-9]*")
 		;;
 	*)
 		KERNELVERSION=$OPTARG
