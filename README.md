@@ -80,6 +80,7 @@ Mapping between boards in LAVA test lab and config files is as follows:
 | plathome_obsvx2\* | x86-openblocks-iot-vx2    | x86/plathome_obsvx2_defconfig      |
 | zcu102\*          | zynqmp-zcu102             | arm64/ctj_zynqmp_defconfig         |
 | rzfive            | r9a07g043f01-smarc-rzfive | riscv/renesas_rzfive_defconfig     |
+| ti-am62px-sk      | k3-am62p5-sk              | arm64/ti_defconfig                 |
 
 \* Official CIP reference platform.
 
