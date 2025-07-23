@@ -7,3 +7,8 @@ all-enabled
 merged_*
 parsed_*
 linux/
+*.tar.*
+*.gz
+*.xz
+*.ztd
+*.zip

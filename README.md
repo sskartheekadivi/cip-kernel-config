@@ -112,3 +112,11 @@ $ make update_mergedconfig
 $ git commit -asm "update_mergedconfig: Update"
 ```
 
+## Update cip_merged_config
+
+We are using the script `scripts/kconfig_cip_merge.sh` to regenerate all cip_merged_configs. Details for the script are written in the [README.merge_kconfig.md](./README.merge_kconfig.md).
+
+The target `make update_mergedconfig` will build a docker container `mergedconfig_container:local`.
+During the execution of container the kernel repositories for
+[linux-stable](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git) and
+[linux-cip](https://gitlab.com/cip-project/cip-kernel/linux-cip.git) are checkout and the script [kconfig_cip_merge.sh](./scripts/kconfig_cip_merge.sh) is called.

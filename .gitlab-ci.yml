@@ -13,7 +13,8 @@ stages:
  - test
 variables:
   KERNEL_VERSIONS: 'all'
-
+  CI_BOT_EMAIL: "ci-bot-cip-kernel-config@example.org"
+  CI_BOT_USER: "ci-bot"
 # this regenerates all cip_merged_defconfig
 # to check if the were touched directly:
 test-no-changed-defconfig:
@@ -23,16 +24,16 @@ test-no-changed-defconfig:
     - apt-get update
     - apt-get upgrade -y
     - apt-get install -y git python3-kconfiglib build-essential bison flex
-    - git clone https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git
-    - git -C linux remote add cip https://gitlab.com/cip-project/cip-kernel/linux-cip.git
-    - git -C linux fetch -ap cip
+    - ./scripts/ci/clone_kernel.sh
   script:
     - ./scripts/kconfig_cip_merge.sh -u -k linux -a all -v "${KERNEL_VERSIONS}" > "merge.log"
-    - git diff --stat --exit-code
+    - ./scripts/ci/update_merged_config.sh
+    - tar --remove-files -zcvf linux.tar.gz ./linux
+    - ls -alh
   artifacts:
     when: always
     paths:
       - '*.log'
       - 'merged_*'
-
+    expire_in: 1 week
 
