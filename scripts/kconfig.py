@@ -73,6 +73,11 @@ def main():
                             warn(f"Adjust {sym.name} from {user_value}"
                                  f" to {orig_user_value}")
                             kconf.syms[sym.name].set_value('y')
+                        elif orig_user_value == 'm':
+                            if user_value != 'y':
+                                warn(f"Adjust {sym.name} from {user_value}"
+                                     f" to {orig_user_value}")
+                                kconf.syms[sym.name].set_value('m')
                     else:
                         warn(f"{sym.name} has the the type {sym.type}"
                              f"and the the value was change from "
