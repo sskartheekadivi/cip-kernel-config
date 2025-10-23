@@ -30,6 +30,7 @@ from kconfiglib import (
     expr_value,
     expr_str,
     BOOL,
+    INT,
     TRISTATE,
     TRI_TO_STR,
     AND,
@@ -91,6 +92,15 @@ def main():
                                     f" to {orig_user_value}"
                                 )
                                 kconf.syms[sym.name].set_value("m")
+                    elif sym.type is INT:
+                        user_value = int(user_value)
+                        orig_user_value = int(orig_user_value)
+                        new_value = max(user_value, orig_user_value)
+                        warn(
+                            f"{sym.name} values are {user_value}"
+                            f"and {orig_user_value}. Adjust to {new_value}."
+                        )
+                        kconf.syms[sym.name].set_value(f"{new_value}")
                     else:
                         warn(
                             f"{sym.name} has the type {sym.type}."
