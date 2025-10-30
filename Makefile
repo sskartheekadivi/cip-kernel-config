@@ -98,8 +98,9 @@ endif
 	$(CONTAINER_ENGINE_NAME) build . -t $@:local
 
 MERGE_KERNEL_VERSIONS ?= all
+MERGE_KERNEL_ARCHS ?= all
 KERNEL_MOUNTPOINT ?=
 update_mergedconfig: mergedconfig_container
-	$(CONTAINER_ENGINE_NAME) run --rm -v $(shell pwd):/src $(KERNEL_MOUNTPOINT) $<:local bash -x scripts/kconfig_cip_merge.sh -u -k ../linux -a all -v $(MERGE_KERNEL_VERSIONS)
+	$(CONTAINER_ENGINE_NAME) run --rm -v $(shell pwd):/src $(KERNEL_MOUNTPOINT) $<:local bash -x scripts/kconfig_cip_merge.sh -u -k ../linux -a $(MERGE_KERNEL_ARCHS) -v $(MERGE_KERNEL_VERSIONS)
 
 .NOTPARALLEL:

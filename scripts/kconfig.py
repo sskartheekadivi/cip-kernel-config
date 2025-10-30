@@ -24,18 +24,27 @@ import tempfile
 
 # Zephyr doesn't use tristate symbols. They're supported here just to make the
 # script a bit more generic.
-from kconfiglib import Kconfig, split_expr, expr_value, expr_str, BOOL, \
-    TRISTATE, TRI_TO_STR, AND, OR
+from kconfiglib import (
+    Kconfig,
+    split_expr,
+    expr_value,
+    expr_str,
+    BOOL,
+    INT,
+    TRISTATE,
+    TRI_TO_STR,
+    AND,
+    OR,
+)
 
-SYMS_TO_SET_EMPTY = ['LOCALVERSION', 'DEFAULT_HOSTNAME']
+SYMS_TO_SET_EMPTY = ["LOCALVERSION", "DEFAULT_HOSTNAME"]
 
 
 def main():
     args = parse_args()
 
     print("Parsing " + args.kconfig_file)
-    kconf = Kconfig(args.kconfig_file, warn_to_stderr=False,
-                    suppress_traceback=True)
+    kconf = Kconfig(args.kconfig_file, warn_to_stderr=False, suppress_traceback=True)
     if args.handwritten_input_configs:
         # Warn for assignments to undefined symbols, but only for handwritten
         # fragments, to avoid warnings-turned-errors when using an old
@@ -53,8 +62,9 @@ def main():
         # replace=False creates a merged configuration
         print(kconf.load_config(config, replace=False))
 
-    orig_kconf = Kconfig(args.kconfig_file, warn_to_stderr=False,
-                         suppress_traceback=True)
+    orig_kconf = Kconfig(
+        args.kconfig_file, warn_to_stderr=False, suppress_traceback=True
+    )
     for config in args.configs_in:
         orig_kconf.load_config(config)
         for sym in kconf.unique_defined_syms:
@@ -69,15 +79,35 @@ def main():
                     if sym.type in (BOOL, TRISTATE):
                         user_value = TRI_TO_STR[user_value]
                         orig_user_value = TRI_TO_STR[orig_user_value]
-                        if orig_user_value == 'y':
-                            warn(f"Adjust {sym.name} from {user_value}"
-                                 f" to {orig_user_value}")
-                            kconf.syms[sym.name].set_value('y')
+                        if orig_user_value == "y":
+                            warn(
+                                f"Adjust {sym.name} from {user_value}"
+                                f" to {orig_user_value}"
+                            )
+                            kconf.syms[sym.name].set_value("y")
+                        elif orig_user_value == "m":
+                            if user_value != "y":
+                                warn(
+                                    f"Adjust {sym.name} from {user_value}"
+                                    f" to {orig_user_value}"
+                                )
+                                kconf.syms[sym.name].set_value("m")
+                    elif sym.type is INT:
+                        user_value = int(user_value)
+                        orig_user_value = int(orig_user_value)
+                        new_value = max(user_value, orig_user_value)
+                        warn(
+                            f"{sym.name} values are {user_value}"
+                            f"and {orig_user_value}. Adjust to {new_value}."
+                        )
+                        kconf.syms[sym.name].set_value(f"{new_value}")
                     else:
-                        warn(f"{sym.name} has the the type {sym.type}"
-                             f"and the the value was change from "
-                             f"{orig_user_value} in {config} to "
-                             f"merged {user_value}")
+                        warn(
+                            f"{sym.name} has the type {sym.type}."
+                            f"The value was change from "
+                            f"{orig_user_value} in {config} to "
+                            f"merged {user_value}"
+                        )
                         continue
 
     if args.handwritten_input_configs:
@@ -95,10 +125,10 @@ def main():
         check_assigned_sym_values(kconf)
         check_assigned_choice_values(kconf)
 
-    if kconf.syms.get('WARN_DEPRECATED', kconf.y).tri_value == 2:
+    if kconf.syms.get("WARN_DEPRECATED", kconf.y).tri_value == 2:
         check_deprecated(kconf)
 
-    if kconf.syms.get('WARN_EXPERIMENTAL', kconf.y).tri_value == 2:
+    if kconf.syms.get("WARN_EXPERIMENTAL", kconf.y).tri_value == 2:
         check_experimental(kconf)
 
     # Hack: Force all symbols to be evaluated, to catch warnings generated
@@ -117,7 +147,7 @@ def main():
 
     for sym in SYMS_TO_SET_EMPTY:
         if kconf.syms.get(sym):
-            kconf.syms.get(sym).set_value('')
+            kconf.syms.get(sym).set_value("")
     # Write the merged configuration
     print(kconf.write_config(args.config_out))
 
@@ -130,10 +160,13 @@ def check_no_promptless_assign(kconf):
 
     for sym in kconf.unique_defined_syms:
         if sym.user_value is not None and promptless(sym):
-            err(f"""\
+            err(
+                f"""\
 {sym.name_and_loc} is assigned in a configuration file, but is not directly
 user-configurable (has no prompt). It gets its value indirectly from other
-symbols. """ + SYM_INFO_HINT.format(sym))
+symbols. """
+                + SYM_INFO_HINT.format(sym)
+            )
 
 
 def check_assigned_sym_values(kconf):
@@ -175,24 +208,29 @@ def check_assigned_sym_values(kconf):
                             # is assigned a value
                             # that doesn't exist in the Kconfig. This is
                             # checked separately, so this is a bug.
-                            warn(f"dependency_sym '{estr}' "
-                                 f"not found in Kconfig")
+                            warn(f"dependency_sym '{estr}' " f"not found in Kconfig")
                             continue
-                        dependency_sym.set_value('y')
-                        msg = f"{sym.name_and_loc} was assigned " \
-                              f"the value '{user_value}'" \
-                              f" added missing dependency: " \
-                              f"'{dependency_sym.name_and_loc}'. "
+                        dependency_sym.set_value("y")
+                        msg = (
+                            f"{sym.name_and_loc} was assigned "
+                            f"the value '{user_value}'"
+                            f" added missing dependency: "
+                            f"'{dependency_sym.name_and_loc}'. "
+                        )
                         continue
-                    expr_strs.append(f"{estr} "
-                                     f"(={TRI_TO_STR[expr_value(expr)]})")
+                    expr_strs.append(f"{estr} " f"(={TRI_TO_STR[expr_value(expr)]})")
                 if expr_strs:
-                    msg = f"{sym.name_and_loc} was assigned the value " \
-                          f" '{user_value}'" \
-                          f" but got the value '{sym.str_value}'. "
+                    msg = (
+                        f"{sym.name_and_loc} was assigned the value "
+                        f" '{user_value}'"
+                        f" but got the value '{sym.str_value}'. "
+                    )
 
-                    msg += "Check these unsatisfied dependencies: " + \
-                        ", ".join(expr_strs) + ". "
+                    msg += (
+                        "Check these unsatisfied dependencies: "
+                        + ", ".join(expr_strs)
+                        + ". "
+                    )
                     msg += SYM_INFO_HINT.format(sym)
             if msg:
                 warn(msg)
@@ -237,20 +275,25 @@ def check_assigned_choice_values(kconf):
     # y ended up as n, and print a spurious warning.
 
     for choice in kconf.unique_choices:
-        if choice.user_selection and \
-           choice.user_selection is not choice.selection:
+        if choice.user_selection and choice.user_selection is not choice.selection:
 
-            warn(f"""\
+            warn(
+                f"""\
 The choice symbol {choice.user_selection.name_and_loc} was selected (set =y),
 but {choice.selection.name_and_loc if choice.selection else "no symbol"} ended
-up as the choice selection. """ + SYM_INFO_HINT.format(choice.user_selection))
+up as the choice selection. """
+                + SYM_INFO_HINT.format(choice.user_selection)
+            )
         for choice_default_sym, cond in choice.defaults:
             if choice.user_selection and expr_value(cond):
                 if choice.user_selection.name is not choice_default_sym.name:
-                    warn(f"The choice '{choice.nodes[0].prompt[0]}' "
-                          f"selects {choice.user_selection.name_and_loc}"
-                          f" instead of  the default value:"
-                          f" {choice_default_sym.name_and_loc} .")
+                    warn(
+                        f"The choice '{choice.nodes[0].prompt[0]}' "
+                        f"selects {choice.user_selection.name_and_loc}"
+                        f" instead of  the default value:"
+                        f" {choice_default_sym.name_and_loc} ."
+                    )
+
 
 # Hint on where to find symbol information. Used like
 # SYM_INFO_HINT.format(sym).
@@ -263,25 +306,25 @@ Practices sections of the manual might be helpful too.\
 
 
 def check_deprecated(kconf):
-    deprecated = kconf.syms.get('DEPRECATED')
+    deprecated = kconf.syms.get("DEPRECATED")
     dep_expr = kconf.n if deprecated is None else deprecated.rev_dep
 
     if dep_expr is not kconf.n:
         selectors = [s for s in split_expr(dep_expr, OR) if expr_value(s) == 2]
         for selector in selectors:
             selector_name = split_expr(selector, AND)[0].name
-            warn(f'Deprecated symbol {selector_name} is enabled.')
+            warn(f"Deprecated symbol {selector_name} is enabled.")
 
 
 def check_experimental(kconf):
-    experimental = kconf.syms.get('EXPERIMENTAL')
+    experimental = kconf.syms.get("EXPERIMENTAL")
     dep_expr = kconf.n if experimental is None else experimental.rev_dep
 
     if dep_expr is not kconf.n:
         selectors = [s for s in split_expr(dep_expr, OR) if expr_value(s) == 2]
         for selector in selectors:
             selector_name = split_expr(selector, AND)[0].name
-            warn(f'Experimental symbol {selector_name} is enabled.')
+            warn(f"Experimental symbol {selector_name} is enabled.")
 
 
 def promptless(sym):
@@ -297,31 +340,37 @@ def write_kconfig_filenames(kconf, kconfig_list_path):
     # removed. This file is used by CMake to look for changed Kconfig files. It
     # needs to be deterministic.
 
-    with open(kconfig_list_path, 'w') as out:
-        for path in sorted({os.path.realpath(os.path.join(kconf.srctree, path))
-                            for path in kconf.kconfig_filenames}):
+    with open(kconfig_list_path, "w") as out:
+        for path in sorted(
+            {
+                os.path.realpath(os.path.join(kconf.srctree, path))
+                for path in kconf.kconfig_filenames
+            }
+        ):
             print(path, file=out)
 
 
 def parse_args():
     parser = argparse.ArgumentParser(allow_abbrev=False)
 
-    parser.add_argument("--handwritten-input-configs",
-                        action="store_true",
-                        help="Assume the input configuration fragments are "
-                             "handwritten fragments and do additional checks "
-                             "on them, like no promptless symbols being "
-                             "assigned")
-    parser.add_argument("kconfig_file",
-                        help="Top-level Kconfig file")
-    parser.add_argument("config_out",
-                        help="Output configuration file")
-    parser.add_argument("kconfig_list_out",
-                        help="Output file for list of parsed Kconfig files")
-    parser.add_argument("configs_in",
-                        nargs="+",
-                        help="Input configuration fragments. Will be merged "
-                             "together.")
+    parser.add_argument(
+        "--handwritten-input-configs",
+        action="store_true",
+        help="Assume the input configuration fragments are "
+        "handwritten fragments and do additional checks "
+        "on them, like no promptless symbols being "
+        "assigned",
+    )
+    parser.add_argument("kconfig_file", help="Top-level Kconfig file")
+    parser.add_argument("config_out", help="Output configuration file")
+    parser.add_argument(
+        "kconfig_list_out", help="Output file for list of parsed Kconfig files"
+    )
+    parser.add_argument(
+        "configs_in",
+        nargs="+",
+        help="Input configuration fragments. Will be merged " "together.",
+    )
 
     return parser.parse_args()
 
