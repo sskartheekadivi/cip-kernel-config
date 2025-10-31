@@ -75,7 +75,12 @@ generate_merged_config() {
 			checkout_target=$(git -C "$KERNEL_SRC_DIR" rev-parse "$kernel_branch")
 		fi
 	else
-		checkout_target=$( echo "$filtered_tags" | sort -V | tail -n 1)
+		# exclude rc
+		exclude_rc="$( echo "$filtered_tags" | grep -v rc | tr -d '[:blank:]')"
+		if [ -n "$exclude_rc" ];then
+			filtered_tags="$exclude_rc"
+		fi
+		checkout_target="$( echo "$filtered_tags" | sort -V | tail -n 1)"
 	fi
 	if [ -z "$checkout_target" ]; then
 		echo "no release found for kernel version: '$KERNEL_VERSION'"

@@ -24,7 +24,7 @@ test-no-changed-defconfig:
     - apt-get update
     - apt-get upgrade -y
     - apt-get install -y python3-pip python3-setuptools git build-essential bison flex
-    - pip install  --break-system-packages git+https://github.com/gylstorffq/Kconfiglib.git
+    - pip install  --break-system-packages git+https://github.com/gylstorffq/Kconfiglib.git@feat/transitional
     - ./scripts/ci/clone_kernel.sh
   script:
     - ./scripts/kconfig_cip_merge.sh -u -k linux -a all -v "${KERNEL_VERSIONS}" > "merge.log"
