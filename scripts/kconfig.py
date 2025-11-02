@@ -284,16 +284,6 @@ but {choice.selection.name_and_loc if choice.selection else "no symbol"} ended
 up as the choice selection. """
                 + SYM_INFO_HINT.format(choice.user_selection)
             )
-        for choice_default_sym, cond in choice.defaults:
-            if choice.user_selection and expr_value(cond):
-                if choice.user_selection.name is not choice_default_sym.name:
-                    warn(
-                        f"The choice '{choice.nodes[0].prompt[0]}' "
-                        f"selects {choice.user_selection.name_and_loc}"
-                        f" instead of  the default value:"
-                        f" {choice_default_sym.name_and_loc} ."
-                    )
-
 
 # Hint on where to find symbol information. Used like
 # SYM_INFO_HINT.format(sym).
