@@ -20,6 +20,8 @@ variables:
 test-no-changed-defconfig:
   stage: test
   image: debian:trixie-slim
+  tags:
+    - large
   before_script:
     - apt-get update
     - apt-get upgrade -y
