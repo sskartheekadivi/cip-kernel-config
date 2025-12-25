@@ -103,7 +103,6 @@ generate_merged_config() {
 		popd || exit
 	done
 	configs=$(find "$CONFIGS_DIR" -name "*_defconfig"  -print0 | sort -z | xargs -r0 )
-	configs="${configs} ${additional_configs}"
 	"$script_dir"/kconfig.py $(readlink -f "$KERNEL_SRC_DIR"/Kconfig) \
 		--handwritten-input-configs \
 		"$current_dir/merged_config_$merge_identifer" \
@@ -113,6 +112,9 @@ generate_merged_config() {
 		echo "could not generate the configuration for $merge_identifer"
 		exit 1
 	fi
+	for cfg in ${additional_configs}; do
+		cat "$cfg" >> "$current_dir/merged_config_$merge_identifer"
+	done
 	cp  "$current_dir/merged_config_$merge_identifer" "$KERNEL_SRC_DIR"/.config
 	pushd "$KERNEL_SRC_DIR" || exit 1
 	make  savedefconfig
